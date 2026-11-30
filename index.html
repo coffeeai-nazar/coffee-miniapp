@@ -176,7 +176,7 @@ const CONFIG = {
   API_URL: "https://exponent-energize-donated.ngrok-free.dev/webhook/miniapp",   // порожньо = демо-режим
   SHOP_NAME: "Coffee AI"
 };
-const APP_VER="2026-11-30c"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
+const APP_VER="2026-12-01e"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
 // тема більше не вшита: кольори, шрифт, заокруглення й вигляд меню приходять з сайту адміна (bootstrap → appearance), див. applyAppearance у <head>
 
 /* ===== ДЕМО-ДАНІ (у бойовому режимі приходять з API) ===== */
@@ -363,13 +363,17 @@ const item=id=>S.data.menu.find(m=>m.id===id);
 const keyDec=x=>{try{return decodeURIComponent(x)}catch(e){return x}};
 // індекси вибраних варіантів за ключем; невідома мітка → стандартний варіант (0)
 // (як pickOpt на сервері: мітка без урахування регістру або старий індекс "0"/"1")
-function keyOpts(k,m){const p=k.split("|"), f=(list,lbl)=>{list=list||[]; lbl=String(keyDec(lbl||"")).trim(); if(!lbl) return 0; let i=list.findIndex(o=>String(o.l).trim().toLowerCase()===lbl.toLowerCase()); if(i<0&&/^\d+$/.test(lbl)&&+lbl<list.length) i=+lbl; return i>0?i:0;}; return {size:f(m.sizes,p[1]),milk:f(m.milks,p[2])};}
-function makeKey(m,si,mi){const sizes=m.sizes||[], milks=m.milks||[]; return [m.id,si>0&&sizes[si]?encodeURIComponent(sizes[si].l):"",mi>0&&milks[mi]?encodeURIComponent(milks[mi].l):""].join("|");}
-// доплата за опції — з поточного меню (той самий розрахунок, що в картці товару)
-function keyExtra(k,m){const o=keyOpts(k,m), s=(m.sizes||[])[o.size], mk=(m.milks||[])[o.milk]; return (s?+s.a||0:0)+(mk?+mk.a||0:0);}
+function keyOpts(k,m){const p=k.split("|"), f=(list,lbl)=>{list=list||[]; lbl=String(keyDec(lbl||"")).trim(); if(!lbl) return 0; let i=list.findIndex(o=>String(o.l).trim().toLowerCase()===lbl.toLowerCase()); if(i<0&&/^\d+$/.test(lbl)&&+lbl<list.length) i=+lbl; return i>0?i:0;}; return {size:f(m.sizes,p[1]),milk:f(m.milks,p[2]),adds:keyAdds(p[3],m)};}
+// добавки (сиропи тощо, можна кілька): 4-та частина ключа = id добавок через кому; лишаємо тільки ті, що зараз доступні для позиції
+function keyAdds(raw,m){const okIds=(m.addons||[]).map(a=>a.id); return [...new Set(String(keyDec(raw||"")).split(",").map(x=>x.trim()).filter(x=>okIds.includes(x)))].sort();}
+// без добавок ключ як раніше: "id|об'єм|молоко"; з добавками — "id|об'єм|молоко|caramel,vanilla"
+function makeKey(m,si,mi,adds){const sizes=m.sizes||[], milks=m.milks||[]; const a=[...new Set(adds||[])].sort(); return [m.id,si>0&&sizes[si]?encodeURIComponent(sizes[si].l):"",mi>0&&milks[mi]?encodeURIComponent(milks[mi].l):""].concat(a.length?[a.join(",")]:[]).join("|");}
+const addsSum=(m,ids)=>(m.addons||[]).filter(a=>(ids||[]).includes(a.id)).reduce((s,a)=>s+(+a.a||0),0);
+// доплата за опції й добавки — з поточного меню (той самий розрахунок, що в картці товару)
+function keyExtra(k,m){const o=keyOpts(k,m), s=(m.sizes||[])[o.size], mk=(m.milks||[])[o.milk]; return (s?+s.a||0:0)+(mk?+mk.a||0:0)+addsSum(m,o.adds);}
 function lines(){return Object.entries(S.cart).filter(([,q])=>q>0).map(([k,q])=>{const m=item(k.split("|")[0]);return m?{k,m,q,price:m.price+keyExtra(k,m)}:null;}).filter(Boolean);}
 // вибрані (нестандартні) опції рядка: «350 мл · Вівсяне»; немає — порожньо
-function optText(k,m){const o=keyOpts(k,m), s=(m.sizes||[])[o.size], mk=(m.milks||[])[o.milk]; return [o.size>0&&s?s.l:"",o.milk>0&&mk?mk.l:""].filter(Boolean).join(" · ");}
+function optText(k,m){const o=keyOpts(k,m), s=(m.sizes||[])[o.size], mk=(m.milks||[])[o.milk]; return [o.size>0&&s?s.l:"",o.milk>0&&mk?mk.l:""].concat((m.addons||[]).filter(a=>o.adds.includes(a.id)).map(a=>"+ "+a.l)).filter(Boolean).join(" · ");}
 // кошик зберігається на пристрої окремо для кожного клієнта Telegram; очищається після оформлення
 const CART_LS="ca_cart_"+((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||"guest");
 function saveCart(){ try{ if(Object.keys(S.cart).length) localStorage.setItem(CART_LS,JSON.stringify(S.cart)); else localStorage.removeItem(CART_LS); }catch(e){} }
@@ -380,14 +384,14 @@ function pruneCart(){ if(!S.data||!Array.isArray(S.data.menu)) return; let ch=fa
 // останній доданий рядок кошика з цим товаром (порядок ключів = порядок додавання) або null
 function lastLineOf(id){ const ks=Object.keys(S.cart).filter(k=>k.split("|")[0]===id&&S.cart[k]>0); return ks.length?ks[ks.length-1]:null; }
 // рядок кошика з тим самим товаром і тими ж опціями ("latte" = "latte||"), або сам key, якщо такого немає
-function sameLine(key){ const m=item(key.split("|")[0]); if(!m) return key; const o=keyOpts(key,m), c=makeKey(m,o.size,o.milk);
-  return Object.keys(S.cart).find(k=>{ if(k.split("|")[0]!==m.id) return false; const x=keyOpts(k,m); return makeKey(m,x.size,x.milk)===c; })||key; }
+function sameLine(key){ const m=item(key.split("|")[0]); if(!m) return key; const o=keyOpts(key,m), c=makeKey(m,o.size,o.milk,o.adds);
+  return Object.keys(S.cart).find(k=>{ if(k.split("|")[0]!==m.id) return false; const x=keyOpts(k,m); return makeKey(m,x.size,x.milk,x.adds)===c; })||key; }
 // відкрити картку товару: з меню товар, що вже є в кошику, відкривається в режимі редагування свого (останнього) рядка
 function openProd(id,from){
   const m=item(id); if(!m) return;
   const k=from==="cart"?null:lastLineOf(id);
   S.prod=id; S.edit=k; S.editFrom=k?"menu":null;
-  S.opt=k?Object.assign(keyOpts(k,m),{qty:S.cart[k]}):{size:0,milk:0,qty:1};
+  S.opt=k?Object.assign(keyOpts(k,m),{qty:S.cart[k]}):{size:0,milk:0,adds:[],qty:1};
   go("prod");
 }
 function openEdit(k){ const m=item(k.split("|")[0]); if(!m||!S.cart[k]) return; S.prod=m.id; S.edit=k; S.editFrom="cart"; S.opt=Object.assign(keyOpts(k,m),{qty:S.cart[k]}); go("prod"); }
@@ -396,7 +400,7 @@ function saveEdit(newKey,qty){
   if(!(old in S.cart)){ S.cart[newKey]=(S.cart[newKey]||0)+qty; }
   else {
     // той самий товар з тими ж опціями записаний іншим ключем ("latte" з кнопки «+» = "latte||" з картки) — теж обʼєднуємо
-    const same=k=>{ const m=item(k.split("|")[0]); if(!m) return false; const o=keyOpts(k,m); return makeKey(m,o.size,o.milk)===newKey; };
+    const same=k=>{ const m=item(k.split("|")[0]); if(!m) return false; const o=keyOpts(k,m); return makeKey(m,o.size,o.milk,o.adds)===newKey; };
     const n={}; Object.entries(S.cart).forEach(([k,q])=>{ if(k===old) n[newKey]=(n[newKey]||0)+qty; else if(same(k)) n[newKey]=(n[newKey]||0)+q; else n[k]=(n[k]||0)+q; }); S.cart=n;
   }
   saveCart();
@@ -464,7 +468,8 @@ function renderProd(){
   const m=item(S.prod); const sizes=m.sizes||[], milks=m.milks||[];
   // варіанти об'єму й молока з доплатою беруться з меню (адмінка → sizes_json / milks_json); сервер рахує ціну за тими самими даними
   const si=Math.min(S.opt.size||0,Math.max(0,sizes.length-1)), mi=Math.min(S.opt.milk||0,Math.max(0,milks.length-1));
-  const extra=(sizes[si]?+sizes[si].a||0:0)+(milks[mi]?+milks[mi].a||0:0); const price=m.price+extra;
+  const adds=(m.addons||[]), sel=(S.opt.adds||[]).filter(id=>adds.some(a=>a.id===id)); S.opt.adds=sel;
+  const extra=(sizes[si]?+sizes[si].a||0:0)+(milks[mi]?+milks[mi].a||0:0)+addsSum(m,sel); const price=m.price+extra;
   const optBtn=(o,i,on,attr)=>`<button class="pill ${on?"on":""}" ${attr}="${i}" style="flex:1">${esc(o.l)}${+o.a?" · +"+(+o.a)+" ₴":""}</button>`;
   const L=v=>Array.isArray(v)?v:String(v||"").split(/[,;]/).map(x=>x.trim()).filter(x=>x&&x!=="—"&&x!=="-");
   const tags=L(m.tags), alg=L(m.allergens);
@@ -477,6 +482,7 @@ function renderProd(){
   ${meta?`<div style="color:var(--mute);font-size:13px">${esc(meta)}</div>`:""}
   ${sizes.length>1?`<div><div class="cap" style="margin-bottom:8px">Об'єм</div><div class="row">${sizes.map((o,i)=>optBtn(o,i,i===si,"data-size")).join("")}</div></div>`:""}
   ${milks.length>1?`<div><div class="cap" style="margin-bottom:8px">Молоко</div><div class="row">${milks.map((o,i)=>optBtn(o,i,i===mi,"data-milk")).join("")}</div></div>`:""}
+  ${adds.length?`<div><div class="cap" style="margin-bottom:8px">Добавки · можна кілька</div><div style="display:flex;flex-wrap:wrap;gap:8px">${adds.map(a=>{const on=sel.includes(a.id);return `<button class="pill ${on?"on":""}" data-addon="${esc(a.id)}" role="checkbox" aria-checked="${on}">${on?"✓ ":"+ "}${esc(a.l)} · ${+a.a||0} ₴</button>`}).join("")}</div></div>`:""}
   ${nut.length?`<div class="card" style="padding:12px 8px;display:grid;grid-template-columns:repeat(${nut.length},1fr);text-align:center">${nut.map(x=>`<div><b>${esc(x[1])}${x[2]}</b><div style="color:var(--mute);font-size:12px">${x[0]}</div></div>`).join("")}</div>`:""}
   <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--mute)">Алергени</span><b style="text-align:right">${esc(alg.join(", ")||"—")}</b></div></div>`;
   // режим редагування рядка кошика (S.edit = ключ рядка): «‹» веде назад у кошик, кнопка — «Зберегти зміни»
@@ -487,8 +493,8 @@ function renderProd(){
   <button class="btn" id="pAdd" style="flex:1"><span>${label}</span><span>${money(price*S.opt.qty)}</span></button></div>
   ${S.edit&&S.editFrom==="menu"?`<button id="pAddNew" style="display:block;margin:10px auto 0;background:none;border:0;color:var(--acc);font-size:13px;font-weight:600;padding:6px 10px">＋ Додати ще один з іншими опціями</button>`:""}`;
   $("#pMinus").onclick=()=>{S.opt.qty=Math.max(1,S.opt.qty-1);renderProd();}; $("#pPlus").onclick=()=>{S.opt.qty++;renderProd();};
-  $("#pAdd").onclick=()=>{const key=makeKey(m,si,mi); if(S.edit){ saveEdit(key,S.opt.qty); return; } add(sameLine(key),S.opt.qty); toast("Додано в кошик"); go("menu");};
-  const an=$("#pAddNew"); if(an) an.onclick=()=>{ S.edit=null; S.editFrom=null; S.opt={size:0,milk:0,qty:1}; renderProd(); };
+  $("#pAdd").onclick=()=>{const key=makeKey(m,si,mi,sel); if(S.edit){ saveEdit(key,S.opt.qty); return; } add(sameLine(key),S.opt.qty); toast("Додано в кошик"); go("menu");};
+  const an=$("#pAddNew"); if(an) an.onclick=()=>{ S.edit=null; S.editFrom=null; S.opt={size:0,milk:0,adds:[],qty:1}; renderProd(); };
 }
 // години роботи на день d: [відкриття хв, закриття хв, "ГГ:ХХ", "ГГ:ХХ"], "closed" (вихідний) або null (невідомо)
 // info.week — 7 днів Пн..Нд з аркуша «Інфо» (той самий «Графік», за яким бот приймає замовлення)
@@ -608,7 +614,7 @@ function bkCfg(){
 function bkState(){
   if(!S.bk){
     const c=bkCfg(), u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-    S.bk={step:1,zone:c.zones.length===1?c.zones[0].name:"",day:0,time:"",guests:Math.min(2,c.maxGuests),kids:0,name:c.name||(u?[u.first_name,u.last_name].filter(Boolean).join(" "):""),phone:c.phone||"",note:"",done:null,sending:false};
+    S.bk={step:1,zone:c.zones.length?c.zones[0].name:"Зала",day:0,time:"",guests:Math.min(2,c.maxGuests),kids:0,name:c.name||(u?[u.first_name,u.last_name].filter(Boolean).join(" "):""),phone:c.phone||"",note:"",done:null,sending:false};
   }
   return S.bk;
 }
@@ -696,7 +702,7 @@ async function bkCancel(){
   }
   S.bkCancelling=false;
 }
-const BK_TITLES=["Куди прийдете?","Скільки вас буде?","Як з вами зв'язатися?","Перевірте бронь"];
+const BK_TITLES=["Коли прийдете?","Скільки вас буде?","Як з вами зв'язатися?","Перевірте бронь"];
 function renderBook(){
   const body=$("#bkBody"); if(!body||!S.data) return;
   const c=bkCfg(), b=bkState();
@@ -711,12 +717,12 @@ function renderBook(){
   let h=`<h2 style="margin:0">${BK_TITLES[b.step-1]}</h2>`;
   if(b.step===1){
     const d=c.days[b.day]||c.days[0];
-    h+=`<div><div class="cap" style="margin-bottom:8px">Зона</div><div class="grid">${c.zones.map(z=>`<button class="card" data-bz="${esc(z.name)}" style="padding:14px;text-align:left;color:var(--text);font-family:inherit;${b.zone===z.name?"border-color:var(--acc);background:var(--pic)":""}"><b style="font-size:15px">${esc(z.name)}</b>${z.seats?`<div style="color:var(--mute);font-size:12px;margin-top:4px">${z.seats} ${(n=>{const a=n%10,b=n%100;return a===1&&b!==11?"місце":a>=2&&a<=4&&(b<12||b>14)?"місця":"місць";})(z.seats)}</div>`:""}</button>`).join("")}</div></div>`;
+    // 01.12: зону більше не обирають (побажання на кшталт «на терасі» — у полі «Побажання»); b.zone = перша зона, лише як ключ зайнятості, як рахує сервер
     h+=`<div><div class="cap" style="margin-bottom:8px">День</div><div class="row">${c.days.map(x=>`<button class="pill ${b.day===x.day?"on":""}" data-bd="${x.day}" style="width:72px;min-height:64px;padding:0;border-radius:var(--r)"><div style="font-size:11px;opacity:.75">${x.day===0?"Сьогодні":x.day===1?"Завтра":esc(x.wd)}</div><div style="font-size:18px">${x.dom}</div></button>`).join("")}</div></div>`;
     if(b.zone){
       const busy=bkBusy(c,d.date,b.zone), free=c.times.filter(t=>!busy.includes(t));
-      h+=`<div><div class="cap" style="margin-bottom:8px">Вільний час</div><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px">${c.times.map(t=>{const x=busy.includes(t);return `<button class="pill slot ${b.time===t&&!x?"on":""}" data-bt="${t}" style="padding:0;border-radius:var(--r-sm);${x?"opacity:.45":""}" ${x?"disabled":""}>${t}</button>`}).join("")}</div>${free.length?"":`<div class="card" style="padding:12px 14px;margin-top:10px;color:var(--soft)">Вільних столиків немає. Оберіть інший день або зону.</div>`}</div>`;
-    } else h+=`<div style="color:var(--mute)">Оберіть зону — покажемо вільний час.</div>`;
+      h+=`<div><div class="cap" style="margin-bottom:8px">Вільний час</div><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px">${c.times.map(t=>{const x=busy.includes(t);return `<button class="pill slot ${b.time===t&&!x?"on":""}" data-bt="${t}" style="padding:0;border-radius:var(--r-sm);${x?"opacity:.45":""}" ${x?"disabled":""}>${t}</button>`}).join("")}</div>${free.length?"":`<div class="card" style="padding:12px 14px;margin-top:10px;color:var(--soft)">Вільних столиків немає. Оберіть інший день.</div>`}</div>`;
+    }
   }
   if(b.step===2){
     h+=`<div class="card" style="padding:22px 14px;text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:24px"><button class="sq" data-bk="g-" style="width:64px;height:64px;font-size:30px;${b.guests<=1?"opacity:.4":""}" ${b.guests<=1?"disabled":""} aria-label="Менше гостей">−</button><b style="font-size:44px;min-width:64px">${b.guests}</b><button class="sq acc" data-bk="g+" style="width:64px;height:64px;font-size:30px;${b.guests>=c.maxGuests?"opacity:.4":""}" ${b.guests>=c.maxGuests?"disabled":""} aria-label="Більше гостей">+</button></div><div style="font-size:28px;margin-top:16px;line-height:1.5;letter-spacing:4px" aria-hidden="true">${"☕".repeat(b.guests)}</div><div style="color:var(--mute);font-size:12px;margin-top:6px">${bkGuests(b.guests)} · максимум ${c.maxGuests}</div></div>`;
@@ -725,10 +731,10 @@ function renderBook(){
   if(b.step===3){
     h+=`<label><div class="cap" style="margin-bottom:8px">Ім'я</div><input type="text" id="bkName" maxlength="60" value="${esc(b.name)}" autocomplete="name"></label>
     <label><div class="cap" style="margin-bottom:8px">Телефон</div><input type="tel" id="bkPhone" maxlength="20" placeholder="+380" value="${esc(b.phone)}" autocomplete="tel"></label>
-    <label><div class="cap" style="margin-bottom:8px">Побажання (необов'язково)</div><textarea id="bkNote" maxlength="300" rows="3" placeholder="Наприклад: столик біля вікна" style="width:100%;box-sizing:border-box;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);outline:0;color:var(--text);font-family:inherit;font-size:15px;resize:vertical">${esc(b.note)}</textarea></label>`;
+    <label><div class="cap" style="margin-bottom:8px">Побажання (необов'язково)</div><textarea id="bkNote" maxlength="300" rows="3" placeholder="Наприклад: біля вікна, на терасі, тихий куточок" style="width:100%;box-sizing:border-box;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);outline:0;color:var(--text);font-family:inherit;font-size:15px;resize:vertical">${esc(b.note)}</textarea></label>`;
   }
   if(b.step===4){
-    const rows=[["Коли",bkWhen(c,b)],["Зона",b.zone],["Гості",bkGuests(b.guests)+(c.kidsChairs&&b.kids?", дитячих стільців: "+b.kids:"")],["Ім'я",b.name.trim()],["Телефон",b.phone.trim()],["Побажання",b.note.trim()||"—"]];
+    const rows=[["Коли",bkWhen(c,b)],["Гості",bkGuests(b.guests)+(c.kidsChairs&&b.kids?", дитячих стільців: "+b.kids:"")],["Ім'я",b.name.trim()],["Телефон",b.phone.trim()],["Побажання",b.note.trim()||"—"]];
     h+=`<div class="card" style="padding:6px 14px">${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">${r[0]}</span><b style="text-align:right">${esc(r[1])}</b></div>`).join("")}</div><div style="color:var(--mute);font-size:12px">Адміністратор підтвердить бронь. ${esc(bkRemind(c))}</div>`;
   }
   // перший крок: форма → «Далі» → під кнопкою «Мої броні» (на кроках 2–4 блоку немає)
@@ -760,12 +766,12 @@ async function bkAction(a){
   else if(a==="send"){
     if(b.sending) return; b.sending=true; bkDock();
     try{
-      const r=await api("booking",{zone:b.zone,day:b.day,time:b.time,guests:b.guests,kids:c.kidsChairs?b.kids:0,name:b.name.trim(),phone:b.phone.trim(),note:b.note.trim()});
+      const r=await api("booking",{zone:"",day:b.day,time:b.time,guests:b.guests,kids:c.kidsChairs?b.kids:0,name:b.name.trim(),phone:b.phone.trim(),note:b.note.trim()});
       const no=r&&r.booking&&r.booking.number;
-      b.done=(no?"№"+no+" · ":"")+bkWhen(c,b)+" · "+b.zone+" · "+bkGuests(b.guests);
+      b.done=(no?"№"+no+" · ":"")+bkWhen(c,b)+" · "+bkGuests(b.guests);
       // щойно створена бронь одразу з'являється в «Моїх бронях»
       bkMineList();
-      if(no&&!(S.bkMine||[]).some(x=>String(x.booking_no)===String(no))){ const d=c.days[b.day]; S.bkMine.push({id:+no||no,booking_no:String(no),date:d?d.date:"",day:b.day,time:b.time,zone:b.zone,guests:b.guests,kids:c.kidsChairs?b.kids:0,status:"new",at:(r.booking&&r.booking.at)||""}); }
+      if(no&&!(S.bkMine||[]).some(x=>String(x.booking_no)===String(no))){ const d=c.days[b.day]; S.bkMine.push({id:+no||no,booking_no:String(no),date:d?d.date:"",day:b.day,time:b.time,zone:"",guests:b.guests,kids:c.kidsChairs?b.kids:0,status:"new",at:(r.booking&&r.booking.at)||""}); }
       S.bkNotice="";
       c.phone=b.phone.trim(); c.name=b.name.trim();
       if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.notificationOccurred("success");}catch(e){}}
@@ -928,6 +934,7 @@ document.addEventListener("click",e=>{
   const p=e.target.closest("[data-prod]"); if(p){openProd(p.dataset.prod);return;}
   const sz=e.target.closest("[data-size]"); if(sz){S.opt.size=+sz.dataset.size;renderProd();return;}
   const mk=e.target.closest("[data-milk]"); if(mk){S.opt.milk=+mk.dataset.milk;renderProd();return;}
+  const ad=e.target.closest("[data-addon]"); if(ad){const id=ad.dataset.addon, a=S.opt.adds||[]; S.opt.adds=a.includes(id)?a.filter(x=>x!==id):a.concat(id); renderProd();return;}
   // − / + у кошику перевіряються ДО рядка: вони всередині клікабельного рядка
   const inc=e.target.closest("[data-inc]"); if(inc){add(inc.dataset.inc,1);return;}
   const dec=e.target.closest("[data-dec]"); if(dec){add(dec.dataset.dec,-1);return;}
