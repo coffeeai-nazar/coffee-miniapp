@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Coffee AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +34,9 @@ h1{font-family:var(--hf),sans-serif;font-weight:700;font-size:19px;margin:0}
 .pic{height:104px;background:var(--pic);display:flex;align-items:center;justify-content:center;font-family:var(--hf),sans-serif;font-size:34px;color:var(--acc);overflow:hidden}
 .pic img{width:100%;height:100%;object-fit:cover}
 .pic svg{width:100%;height:100%;display:block}
-input[type=text],input[type=tel]{width:100%;min-height:48px;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);outline:0;color:var(--text);font-family:inherit;font-size:14px}
+input[type=text],input[type=tel]{width:100%;min-height:48px;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);outline:0;color:var(--text);font-family:inherit;font-size:16px}
+/* iPhone збільшує екран при фокусі на полі з шрифтом < 16px — тому всі поля вводу не менше 16px */
+input,textarea,select{font-size:16px!important}
 .tabs{position:absolute;left:0;right:0;bottom:0;height:72px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--tab);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{background:none;border:0;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tabs button.on{color:var(--acc2)}
@@ -50,6 +52,9 @@ input[type=text],input[type=tel]{width:100%;min-height:48px;padding:0 14px;backg
 .toast{position:absolute;left:16px;right:16px;top:14px;padding:12px 14px;border-radius:var(--r-sm);background:var(--acc);color:var(--on);font-weight:700;z-index:9;display:none}
 .lvl{display:flex;align-items:center;gap:12px;padding:12px 14px}
 .lvl.me{border-color:var(--acc)}
+/* рядок кошика: натиск на весь рядок (крім − / +) відкриває картку для редагування */
+.cline{cursor:pointer;margin:0 -12px;padding:10px 12px!important;transition:background .15s}
+.cline.press,.cline:active{background:var(--pic)}
 .slot[disabled]{color:var(--mute);text-decoration:line-through;background:var(--tab)}
 </style>
 <script>
@@ -171,6 +176,7 @@ const CONFIG = {
   API_URL: "https://exponent-energize-donated.ngrok-free.dev/webhook/miniapp",   // порожньо = демо-режим
   SHOP_NAME: "Coffee AI"
 };
+const APP_VER="2026-11-30c"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
 // тема більше не вшита: кольори, шрифт, заокруглення й вигляд меню приходять з сайту адміна (bootstrap → appearance), див. applyAppearance у <head>
 
 /* ===== ДЕМО-ДАНІ (у бойовому режимі приходять з API) ===== */
@@ -346,7 +352,7 @@ async function load(){
 /* ===== ДОПОМІЖНЕ ===== */
 function toast(m,ms){const t=$("#toast");t.textContent=m;t.style.display="block";t.onclick=()=>{t.style.display="none";};clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",ms||4500);}
 function go(name){
-  if(name!=="prod") S.edit=null; // вихід з картки без «Зберегти» нічого не змінює
+  if(name!=="prod"){ S.edit=null; S.editFrom=null; } // вихід з картки без «Зберегти» нічого не змінює
   S.screen=name; $$(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+name));
   $("#tabs").classList.toggle("hide",["prod","cart","track"].includes(name));
   $$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
@@ -371,15 +377,30 @@ function restoreCart(){ try{ const c=JSON.parse(localStorage.getItem(CART_LS)||"
 // позиції, яких більше немає в меню, викидаємо з кошика
 function pruneCart(){ if(!S.data||!Array.isArray(S.data.menu)) return; let ch=false; Object.keys(S.cart).forEach(k=>{ if(!item(k.split("|")[0])){ delete S.cart[k]; ch=true; } }); if(ch) saveCart(); }
 // «Зберегти зміни»: рядок S.edit замінюється новим ключем на тому ж місці; якщо такий рядок уже є — кількості складаються
+// останній доданий рядок кошика з цим товаром (порядок ключів = порядок додавання) або null
+function lastLineOf(id){ const ks=Object.keys(S.cart).filter(k=>k.split("|")[0]===id&&S.cart[k]>0); return ks.length?ks[ks.length-1]:null; }
+// рядок кошика з тим самим товаром і тими ж опціями ("latte" = "latte||"), або сам key, якщо такого немає
+function sameLine(key){ const m=item(key.split("|")[0]); if(!m) return key; const o=keyOpts(key,m), c=makeKey(m,o.size,o.milk);
+  return Object.keys(S.cart).find(k=>{ if(k.split("|")[0]!==m.id) return false; const x=keyOpts(k,m); return makeKey(m,x.size,x.milk)===c; })||key; }
+// відкрити картку товару: з меню товар, що вже є в кошику, відкривається в режимі редагування свого (останнього) рядка
+function openProd(id,from){
+  const m=item(id); if(!m) return;
+  const k=from==="cart"?null:lastLineOf(id);
+  S.prod=id; S.edit=k; S.editFrom=k?"menu":null;
+  S.opt=k?Object.assign(keyOpts(k,m),{qty:S.cart[k]}):{size:0,milk:0,qty:1};
+  go("prod");
+}
+function openEdit(k){ const m=item(k.split("|")[0]); if(!m||!S.cart[k]) return; S.prod=m.id; S.edit=k; S.editFrom="cart"; S.opt=Object.assign(keyOpts(k,m),{qty:S.cart[k]}); go("prod"); }
 function saveEdit(newKey,qty){
-  const old=S.edit; S.edit=null; S.err="";
+  const old=S.edit, from=S.editFrom; S.edit=null; S.editFrom=null; S.err="";
   if(!(old in S.cart)){ S.cart[newKey]=(S.cart[newKey]||0)+qty; }
   else {
     // той самий товар з тими ж опціями записаний іншим ключем ("latte" з кнопки «+» = "latte||" з картки) — теж обʼєднуємо
     const same=k=>{ const m=item(k.split("|")[0]); if(!m) return false; const o=keyOpts(k,m); return makeKey(m,o.size,o.milk)===newKey; };
     const n={}; Object.entries(S.cart).forEach(([k,q])=>{ if(k===old) n[newKey]=(n[newKey]||0)+qty; else if(same(k)) n[newKey]=(n[newKey]||0)+q; else n[k]=(n[k]||0)+q; }); S.cart=n;
   }
-  saveCart(); toast("Зміни збережено",2000); go("cart");
+  saveCart();
+  if(from==="menu"){ toast("Оновлено в кошику",2000); go("menu"); } else { toast("Зміни збережено",2000); go("cart"); }
 }
 /* ===== БОНУСИ: бали, нагороди, штампи, подарунки (bootstrap.loyalty; сервер усе перевіряє сам) ===== */
 function LY(){
@@ -459,11 +480,15 @@ function renderProd(){
   ${nut.length?`<div class="card" style="padding:12px 8px;display:grid;grid-template-columns:repeat(${nut.length},1fr);text-align:center">${nut.map(x=>`<div><b>${esc(x[1])}${x[2]}</b><div style="color:var(--mute);font-size:12px">${x[0]}</div></div>`).join("")}</div>`:""}
   <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--mute)">Алергени</span><b style="text-align:right">${esc(alg.join(", ")||"—")}</b></div></div>`;
   // режим редагування рядка кошика (S.edit = ключ рядка): «‹» веде назад у кошик, кнопка — «Зберегти зміни»
-  const back=$("#s-prod [data-go]"); if(back) back.dataset.go=S.edit?"cart":"menu";
+  // з меню (товар уже в кошику): «Оновити в кошику» + посилання «Додати ще один з іншими опціями»; з кошика: «Зберегти зміни»
+  const back=$("#s-prod [data-go]"); if(back) back.dataset.go=S.edit&&S.editFrom==="cart"?"cart":"menu";
+  const label=!S.edit?"Додати":S.editFrom==="menu"?"Оновити в кошику":"Зберегти зміни";
   $("#prodDock").innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="display:flex;align-items:center;gap:2px"><button class="sq" id="pMinus" style="height:52px">−</button><b style="min-width:24px;text-align:center">${S.opt.qty}</b><button class="sq" id="pPlus" style="height:52px">+</button></div>
-  <button class="btn" id="pAdd" style="flex:1"><span>${S.edit?"Зберегти зміни":"Додати"}</span><span>${money(price*S.opt.qty)}</span></button></div>`;
+  <button class="btn" id="pAdd" style="flex:1"><span>${label}</span><span>${money(price*S.opt.qty)}</span></button></div>
+  ${S.edit&&S.editFrom==="menu"?`<button id="pAddNew" style="display:block;margin:10px auto 0;background:none;border:0;color:var(--acc);font-size:13px;font-weight:600;padding:6px 10px">＋ Додати ще один з іншими опціями</button>`:""}`;
   $("#pMinus").onclick=()=>{S.opt.qty=Math.max(1,S.opt.qty-1);renderProd();}; $("#pPlus").onclick=()=>{S.opt.qty++;renderProd();};
-  $("#pAdd").onclick=()=>{const key=makeKey(m,si,mi); if(S.edit){ saveEdit(key,S.opt.qty); return; } add(key,S.opt.qty); toast("Додано в кошик"); go("menu");};
+  $("#pAdd").onclick=()=>{const key=makeKey(m,si,mi); if(S.edit){ saveEdit(key,S.opt.qty); return; } add(sameLine(key),S.opt.qty); toast("Додано в кошик"); go("menu");};
+  const an=$("#pAddNew"); if(an) an.onclick=()=>{ S.edit=null; S.editFrom=null; S.opt={size:0,milk:0,qty:1}; renderProd(); };
 }
 // години роботи на день d: [відкриття хв, закриття хв, "ГГ:ХХ", "ГГ:ХХ"], "closed" (вихідний) або null (невідомо)
 // info.week — 7 днів Пн..Нд з аркуша «Інфо» (той самий «Графік», за яким бот приймає замовлення)
@@ -507,10 +532,10 @@ function renderCart(){
   const giftBlock=t.gift?`<div class="card" style="border-color:var(--acc);padding:12px 14px;display:flex;align-items:center;gap:12px"><div style="font-size:24px">${esc(t.gift.emoji||"🎁")}</div><div style="flex:1;min-width:0"><b>${esc(t.gift.name)}</b><div style="color:var(--mute);font-size:12px">${freeNames.length?esc(freeNames.join(", "))+" · ":""}−${money(t.giftAmt)}</div></div><button class="pill" data-ly="gift-off">Прибрати</button></div>`
     :gifts.length?`<div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>🎁 ${gifts.length===1?"У вас є подарунок":"У вас є подарунки: "+gifts.length}</b><div style="color:var(--mute);font-size:12px">${gifts.length===1?esc(gifts[0].name)+" · до "+dShort(gifts[0].until):"Оберіть, який застосувати"}</div></div><button class="pill on" data-ly="gift-open">Застосувати подарунок</button></div>`:"";
   const upsell=S.data.menu.filter(m=>!L.find(l=>l.m.id===m.id)).slice(0,2);
-  $("#cartBody").innerHTML=warn+`<div class="card" style="padding:4px 12px">${L.map(l=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">
-    <div class="pic" data-edit="${esc(l.k)}" role="button" aria-label="Змінити ${esc(l.m.name)}" style="width:52px;height:52px;border-radius:var(--r-sm);flex:none;cursor:pointer">${pic(l.m)}</div>
-    <div style="flex:1;min-width:0"><b data-edit="${esc(l.k)}" role="button" style="cursor:pointer">${esc(l.m.name)}</b>${optText(l.k,l.m)?`<div data-edit="${esc(l.k)}" style="color:var(--soft);font-size:12px;cursor:pointer">${esc(optText(l.k,l.m))}</div>`:""}<div style="color:var(--mute);font-size:12px">${money(l.price)}${t.gift&&freeNames.includes(l.m.name)?" · 🎁 подарунок":""}</div></div>
-    <div style="display:flex;align-items:center;gap:4px"><button class="sq" data-dec="${l.k}" aria-label="Менше">−</button><b style="min-width:18px;text-align:center">${l.q}</b><button class="sq" data-inc="${l.k}" aria-label="Більше">+</button></div></div>`).join("")}</div>
+  $("#cartBody").innerHTML=warn+`<div class="card" style="padding:4px 12px;overflow:hidden">${L.map(l=>`<div class="cline" data-edit="${esc(l.k)}" role="button" tabindex="0" aria-label="Змінити ${esc(l.m.name)}" style="display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)">
+    <div class="pic" style="width:52px;height:52px;border-radius:var(--r-sm);flex:none">${pic(l.m)}</div>
+    <div style="flex:1;min-width:0"><b>${esc(l.m.name)}</b>${optText(l.k,l.m)?`<div style="color:var(--soft);font-size:12px">${esc(optText(l.k,l.m))}</div>`:""}<div style="color:var(--mute);font-size:12px">${money(l.price)}${t.gift&&freeNames.includes(l.m.name)?" · 🎁 подарунок":""}</div></div>
+    <div data-noedit style="display:flex;align-items:center;gap:4px;cursor:default"><button class="sq" data-dec="${l.k}" aria-label="Менше">−</button><b style="min-width:18px;text-align:center">${l.q}</b><button class="sq" data-inc="${l.k}" aria-label="Більше">+</button></div></div>`).join("")}</div>
   <div><div class="cap" style="margin-bottom:8px">До цього пасує</div><div class="row">${upsell.map(m=>`<div class="card" style="flex:none;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px"><div><b style="font-size:13px">${esc(m.name)}</b><div style="color:var(--mute);font-size:12px">${money(m.price)}</div></div><button class="sq acc" data-add="${m.id}" aria-label="Додати ${esc(m.name)}">+</button></div>`).join("")}</div></div>
   ${giftBlock}
   <div><div class="cap" style="margin-bottom:8px">Коли забрати</div><div class="row">${pickupOptions().map(x=>`<button class="pill ${S.pickup===x?"on":""}" data-pick="${x}">${x}</button>`).join("")}</div></div>
@@ -682,7 +707,7 @@ function renderBook(){
     <button class="btn center" data-bk="again">Нова бронь</button>${bkMineHtml()}`;
     bkDock(); return;
   }
-  $("#bkProg").innerHTML=`<div style="display:flex;gap:6px">${[1,2,3,4].map(i=>`<div style="flex:1;height:6px;border-radius:999px;background:${i<=b.step?"var(--acc)":"var(--line)"}"></div>`).join("")}</div><div class="cap" style="margin-top:8px">Крок ${b.step} з 4</div>`;
+  $("#bkProg").innerHTML=`<div style="display:flex;gap:6px">${[1,2,3,4].map(i=>`<div style="flex:1;height:6px;border-radius:999px;background:${i<=b.step?"var(--acc)":"var(--line)"}"></div>`).join("")}</div><div class="cap" style="margin-top:8px">Крок ${b.step} / 4</div>`;
   let h=`<h2 style="margin:0">${BK_TITLES[b.step-1]}</h2>`;
   if(b.step===1){
     const d=c.days[b.day]||c.days[0];
@@ -884,7 +909,8 @@ function renderInfo(){
   ${tel.replace(/\D/g,"").length>=7?`<a class="btn center" href="tel:${esc(tel)}" style="text-decoration:none">Подзвонити · ${esc(v("phone"))}</a>`:""}
   ${ig?`<button class="btn center ghost" data-link="${esc(ig)}">Instagram</button>`:""}
   ${map?`<button class="btn center ghost" data-link="${esc(map)}">Показати на карті</button>`:""}
-  <button class="btn center ghost" id="askAdmin">Написати адміністратору</button>`;
+  <button class="btn center ghost" id="askAdmin">Написати адміністратору</button>
+  <div style="color:var(--mute);font-size:11px;text-align:center;opacity:.7">версія ${APP_VER}</div>`;
   $$("#infoBody [data-link]").forEach(b=>b.onclick=()=>{ const u=b.dataset.link; if(tg&&tg.openLink) tg.openLink(u); else window.open(u,"_blank","noopener"); });
   $("#askAdmin").onclick=()=>{
     if(adm){ if(tg&&tg.openTelegramLink) tg.openTelegramLink(adm); else window.open(adm,"_blank","noopener"); return; }
@@ -897,13 +923,15 @@ document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){go(g.dataset.go);return;}
   const t=e.target.closest("[data-tab]"); if(t){go(t.dataset.tab);return;}
   const c=e.target.closest("[data-cat]"); if(c){S.cat=c.dataset.cat;S.q="";$("#q").value="";renderMenu();return;}
-  const a=e.target.closest("[data-add]"); if(a){add(a.dataset.add,1);return;}
-  const p=e.target.closest("[data-prod]"); if(p){S.prod=p.dataset.prod;S.edit=null;S.opt={size:0,milk:0,qty:1};go("prod");return;}
-  const ed=e.target.closest("[data-edit]"); if(ed){const k=ed.dataset.edit, m=item(k.split("|")[0]); if(!m||!S.cart[k]) return; S.prod=m.id; S.edit=k; S.opt=Object.assign(keyOpts(k,m),{qty:S.cart[k]}); go("prod");return;}
+  // «+» у меню: товар уже в кошику → +1 до його (останнього) рядка, інакше новий рядок
+  const a=e.target.closest("[data-add]"); if(a){add(lastLineOf(a.dataset.add)||a.dataset.add,1);return;}
+  const p=e.target.closest("[data-prod]"); if(p){openProd(p.dataset.prod);return;}
   const sz=e.target.closest("[data-size]"); if(sz){S.opt.size=+sz.dataset.size;renderProd();return;}
   const mk=e.target.closest("[data-milk]"); if(mk){S.opt.milk=+mk.dataset.milk;renderProd();return;}
+  // − / + у кошику перевіряються ДО рядка: вони всередині клікабельного рядка
   const inc=e.target.closest("[data-inc]"); if(inc){add(inc.dataset.inc,1);return;}
   const dec=e.target.closest("[data-dec]"); if(dec){add(dec.dataset.dec,-1);return;}
+  const ed=e.target.closest("[data-edit]"); if(ed){ if(!e.target.closest("[data-noedit]")) openEdit(ed.dataset.edit); return; }
   const pk=e.target.closest("[data-pick]"); if(pk){S.pickup=pk.dataset.pick;renderCart();return;}
   const bxs=e.target.closest("[data-bxs]"); if(bxs&&!bxs.disabled){ if(bxs.dataset.bxs==="yes") bkCancel(); else if(!S.bkCancelling) bkSheetClose(); return; }
   const bx=e.target.closest("[data-bx]"); if(bx){bkSheet(bx.dataset.bx);return;}
@@ -923,6 +951,11 @@ document.addEventListener("click",e=>{
     if(a==="gift-off"){ S.gift=null; renderCart(); return; }
     if(a==="bd-save"){ lyBirthday(); return; }  }
 });
+// підсвітка рядка кошика під пальцем (крім − / +)
+const clinePress=(e,on)=>{ $$(".cline.press").forEach(x=>x.classList.remove("press")); if(!on) return; const r=e.target.closest&&e.target.closest(".cline"); if(r&&!e.target.closest("[data-noedit]")) r.classList.add("press"); };
+document.addEventListener("pointerdown",e=>clinePress(e,true),{passive:true});
+["pointerup","pointercancel","scroll"].forEach(t=>document.addEventListener(t,e=>clinePress(e,false),{passive:true,capture:true}));
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("cline")) openEdit(e.target.dataset.edit); });
 $("#q").addEventListener("input",e=>{S.q=e.target.value;renderMenu();});
 $("#cartBtn").onclick=()=>go("cart");
 $("#activeOrder").onclick=()=>{const ao=activeOrder(); if(ao){S.last=ao; go("track");}};
