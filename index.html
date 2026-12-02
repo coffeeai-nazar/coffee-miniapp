@@ -176,7 +176,7 @@ const CONFIG = {
   API_URL: "https://exponent-energize-donated.ngrok-free.dev/webhook/miniapp",   // порожньо = демо-режим
   SHOP_NAME: "Coffee AI"
 };
-const APP_VER="2026-12-02b"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
+const APP_VER="2026-12-03a"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
 // тема більше не вшита: кольори, шрифт, заокруглення й вигляд меню приходять з сайту адміна (bootstrap → appearance), див. applyAppearance у <head>
 
 /* ===== ДЕМО-ДАНІ (у бойовому режимі приходять з API) ===== */
@@ -300,9 +300,9 @@ const ds=m=>(isEn()&&m&&m.desc_en)||(m&&m.desc)||"";
 const catName=c=>{ if(c==="Популярне") return tr(c); if(!isEn()) return c; const m=((S.data&&S.data.menu)||[]).find(x=>x.cat===c&&x.cat_en); return m?m.cat_en:c; };
 const adName=a=>(isEn()&&a&&a.le)||(a&&a.l)||"";
 // фіксовані слова з адмінки: мітки, алергени, варіанти об'єму й молока
-const VOC_EN={"хіт":"Bestseller","новинка":"New","веган":"Vegan","без лактози":"Lactose-free","без цукру":"Sugar-free","лактоза":"Lactose","глютен":"Gluten","горіхи":"Nuts","яйця":"Eggs","соя":"Soy","мед":"Honey","кунжут":"Sesame","молоко":"Milk"};
+const VOC_EN={"хіт":"Bestseller","новинка":"New","веган":"Vegan","без лактози":"Lactose-free","без цукру":"Sugar-free","лактоза":"Lactose","глютен":"Gluten","горіхи":"Nuts","яйця":"Eggs","яйце":"Egg","горіх":"Nuts","соя":"Soy","мед":"Honey","кунжут":"Sesame","молоко":"Milk"};
 const tagL=x=>isEn()&&VOC_EN[String(x).trim().toLowerCase()]||x;
-const OPT_EN=[[/безлактозн\S*/gi,"lactose-free"],[/звичайн\S*/gi,"regular"],[/вівсян\S*/gi,"oat"],[/кокосов\S*/gi,"coconut"],[/мигдальн\S*/gi,"almond"],[/соєв\S*/gi,"soy"],[/рисов\S*/gi,"rice"],[/бананов\S*/gi,"banana"],[/фундуков\S*/gi,"hazelnut"],[/молоко/gi,"milk"],[/(\d+)\s*мл/gi,"$1 ml"],[/(\d+)\s*г\b/gi,"$1 g"]];
+const OPT_EN=[[/безлактозн\S*/gi,"lactose-free"],[/звичайн\S*/gi,"regular"],[/вівсян\S*/gi,"oat"],[/кокосов\S*/gi,"coconut"],[/мигдальн\S*/gi,"almond"],[/соєв\S*/gi,"soy"],[/рисов\S*/gi,"rice"],[/бананов\S*/gi,"banana"],[/фундуков\S*/gi,"hazelnut"],[/молоко/gi,"milk"],[/(\d+)\s*мл/gi,"$1 ml"],[/(\d+)\s*г(?![А-Яа-яІіЇїЄєҐґ])/gi,"$1 g"],[/(\d+)\s*шт\.?/gi,"$1 pc"]];
 const optL=l=>{ if(!isEn()) return l; let x=String(l); OPT_EN.forEach(([re,v])=>{x=x.replace(re,v);}); return /^[А-ЯІЇЄҐA-Z]/.test(String(l))?x.charAt(0).toUpperCase()+x.slice(1):x; };
 // назва позиції із сервера «Капучино (350 мл, вівсяне молоко, + Карамельний сироп)» → англійською, якщо є переклад у меню
 function trItem(s){
@@ -320,8 +320,12 @@ const histT=x=>{ if(!isEn()) return x; const s=String(x); let m;
   if(s==="Вітальні бали") return "Welcome points"; if(s==="Бали згоріли") return "Points expired"; if(s==="Обмін балів") return "Points exchange"; if(s==="Коригування адміністратором") return "Adjusted by the administrator"; if(s==="Операція") return "Operation";
   if((m=/^Повернення: замовлення (.+)$/.exec(s))) return "Refund: order "+m[1]; if((m=/^Оплата бонусами, (.+)$/.exec(s))) return "Paid with points, "+m[1]; if((m=/^Замовлення (.+)$/.exec(s))) return "Order "+m[1]; if((m=/^Обмін: (.+)$/.exec(s))) return "Exchange: "+m[1]; return s; };
 // назва подарунка від штампів «10-та кава в подарунок»
-const giftName=g=>{ const n=String((g&&g.name)||""); const m=/^(\d+)-та кава в подарунок$/.exec(n); return isEn()&&m?"Free coffee (every "+m[1]+"th)":n; };
+const giftName=g=>{ if(isEn()&&g&&g.name_en) return g.name_en; const n=String((g&&g.name)||""); const m=/^(\d+)-та кава в подарунок$/.exec(n); return isEn()&&m?"Free coffee (every "+m[1]+"th)":n; };
 // статус замовлення зі «Мої замовлення»: українською — як віддає сервер, англійською — за state
+// назви з адмінки англійською (02.12): нагорода, подарунок на ДН; «(демо)» → «(demo)»
+const rwName=r=>(isEn()&&r&&r.name_en)||(r&&r.name)||"";
+const bdName=b=>(isEn()&&b&&b.name_en)||(b&&b.name)||"";
+const demo=x=>isEn()?String(x==null?"":x).replace(/\(демо\)/g,"(demo)"):String(x==null?"":x);
 const stLabel=o=>isEn()?({new:"New",accepted:"Being prepared",ready:"Ready",cancelled:"Cancelled"}[o.state]||o.status||""):(o.status||"");
 // помилки сервера (українською) → англійською за шаблонами; невідома — як є
 const ERR_EN=[
@@ -580,6 +584,9 @@ function giftCalc(g,L){
   const free=(g&&g.free)||[], maxV=+(g&&g.maxValue)||0; const units=[];
   L.forEach(l=>{for(let k=0;k<l.q;k++) units.push({name:l.m.name,cat:l.m.cat,price:l.price});});
   const total=units.reduce((a,u)=>a+u.price,0);
+  // 03.12: подарунок-знижка у % (повернення клієнтів): free ["%15"], maxValue = стеля; той самий розрахунок, що на сервері
+  const pm=free.map(x=>/^%(\d{1,2})$/.exec(String(x))).find(Boolean);
+  if(pm) return {amount:Math.round(Math.min(maxV||Infinity,total*Number(pm[1])/100)*100)/100,matched:[],missing:[],units:[],pct:Number(pm[1])};
   if(!free.length) return {amount:Math.min(maxV,total),matched:[],missing:[],units:[]};
   const chosen=[],matched=[],missing=[];
   free.forEach(c=>{const list=units.filter(u=>String(u.cat).toLowerCase()===String(c).toLowerCase()); if(!list.length){missing.push(c);return;} matched.push(c); chosen.push(list.reduce((a,b)=>b.price>a.price?b:a));});
@@ -594,7 +601,7 @@ function totals(){
 function add(key,d){ S.err=""; if(d>0&&tg&&tg.HapticFeedback){try{tg.HapticFeedback.impactOccurred("light");}catch(e){}} S.cart[key]=Math.max(0,(S.cart[key]||0)+d); if(!S.cart[key]) delete S.cart[key]; saveCart(); renderAll();}
 
 /* ===== РЕНДЕР ===== */
-function renderAll(){ if(!S.data) return; const nm=(S.data.info&&S.data.info.name)||CONFIG.SHOP_NAME; if($("#shopName").textContent!==nm) $("#shopName").textContent=nm; renderMenu(); if(S.screen==="prod")renderProd(); if(S.screen==="cart")renderCart(); if(S.screen==="book")renderBook(); if(S.screen==="bonus")renderBonus(); if(S.screen==="info")renderInfo(); if(S.screen==="track")renderTrack(); }
+function renderAll(){ if(!S.data) return; const nm=(S.data.info&&((isEn()&&S.data.info.name_en)||S.data.info.name))||CONFIG.SHOP_NAME; if($("#shopName").textContent!==nm) $("#shopName").textContent=nm; renderMenu(); if(S.screen==="prod")renderProd(); if(S.screen==="cart")renderCart(); if(S.screen==="book")renderBook(); if(S.screen==="bonus")renderBonus(); if(S.screen==="info")renderInfo(); if(S.screen==="track")renderTrack(); }
 function renderMenu(){
   const p=S.data.profile; const ss=shopState();
   $("#shopSub").textContent=ss.known?(ss.open?tr("Відчинено до {t}",{t:ss.close}):ss.pre?tr("Зачинено · замовлення на {d}",{d:dayWord(ss.pre.date)}):tr("Зараз зачинено")):tr("Кав'ярня"); const ly=LY(); $("#bonusChip").textContent=ly.points+" "+ptsW(ly.points);
@@ -1004,7 +1011,7 @@ function renderBonus(){
   const how=[tr("1 бал за кожні {n} ₴ виданого замовлення",{n:R.pointsPer}),tr("Бали обмінюються на нагороди з каталогу; подарунок діє {d}",{d:daysW(R.rewardValidDays)}),
     st.enabled?tr("Кожна {n}-та кава в подарунок: штамп за кожну чашку ({c}), подарунок діє {d}",{n:st.every,c:esc(st.categories.map(catName).join(", ")),d:daysW(st.validDays)}):"",
     R.welcome>0?tr("Вітальний бонус: {n} {w} новим клієнтам",{n:R.welcome,w:ptsW(R.welcome)}):"",
-    bd.enabled?tr("На день народження: «{x}» за {d} до свята, діє {v}",{x:esc(bd.name),d:daysW(bd.daysBefore),v:daysW(bd.validDays)}):"",
+    bd.enabled?tr("На день народження: «{x}» за {d} до свята, діє {v}",{x:esc(bdName(bd)),d:daysW(bd.daysBefore),v:daysW(bd.validDays)}):"",
     R.expireDays>0?tr("Бали згоряють через {d} без замовлень",{d:daysW(R.expireDays)}):tr("Бали не згоряють"),
     tr("Подарунки застосовуються в кошику кнопкою «Застосувати подарунок»")].filter(Boolean);
   $("#bonusBody").innerHTML=`<div class="card" style="padding:18px;background:linear-gradient(135deg,var(--hero),var(--card) 55%,var(--card));border-color:var(--line)">
@@ -1016,10 +1023,10 @@ function renderBonus(){
    <div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px;margin:12px 0 10px">${circles}</div>
    <div style="color:var(--soft);font-size:12.5px">${left<=0?tr("Наступна кава буде в подарунок! 🎉"):tr("Ще {k}, і {n}-та в подарунок",{k:kav(left),n:st.every})}</div></div>`:""}
   ${ly.gifts.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Мої подарунки")}</div><div style="display:flex;flex-direction:column;gap:8px">${ly.gifts.map(g=>`<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px;border:1px dashed var(--acc);background:linear-gradient(90deg,var(--hero),var(--card))"><div style="font-size:26px">${esc(g.emoji||"🎁")}</div><div><b>${esc(giftName(g))}</b><div style="color:var(--mute);font-size:12.5px">${tr("Діє до {d} · застосуйте в кошику",{d:dShort(g.until)})}</div></div></div>`).join("")}</div></div>`:""}
-  ${R.rewards.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Обміняти бали")}</div><div style="display:flex;flex-direction:column;gap:8px">${R.rewards.map(r=>{const ok=ly.points>=r.cost;return `<div class="card" style="display:flex;align-items:center;gap:12px;padding:11px 12px"><div style="width:44px;height:44px;border-radius:var(--r-sm);background:var(--pic);display:grid;place-items:center;font-size:22px;flex:none">${esc(r.emoji)}</div><div style="flex:1;min-width:0"><b style="display:block">${esc(r.name)}</b><span style="font-family:var(--hf),sans-serif;font-weight:700;font-size:13px;color:var(--acc)">${r.cost} ${ptsW(r.cost)}</span>${ok?"":`<div class="bar" style="height:4px;width:120px;max-width:100%;margin-top:6px"><b style="width:${Math.round(ly.points/r.cost*100)}%"></b></div>`}</div><button class="pill ${ok?"on":""}" data-ly="x:${r.i}" ${ok?"":"disabled"} style="flex:none;${ok?"":"opacity:.6;color:var(--mute)"}">${ok?tr("Обміняти"):tr("ще {n}",{n:r.cost-ly.points})}</button></div>`;}).join("")}</div></div>`:""}
-  ${bd.enabled?`<div><div class="cap" style="margin-bottom:8px">${tr("День народження")}</div>${ly.birthday?`<div class="card" style="padding:14px"><b>🎂 ${esc(bdText)}</b><div style="color:var(--soft);font-size:12.5px;margin-top:4px">${tr("За {d} до свята прийде подарунок: «{x}», діє {v}.",{d:daysW(bd.daysBefore),x:esc(bd.name),v:daysW(bd.validDays)})}</div></div>`
-    :`<div class="card" style="padding:14px"><b>${tr("🎂 Отримайте подарунок на день народження")}</b><div style="color:var(--soft);font-size:12.5px;margin-top:4px">${tr("Вкажіть дату, і за {d} до свята ми подаруємо «{x}». Змінити дату потім не можна.",{d:daysW(bd.daysBefore),x:esc(bd.name)})}</div><div style="display:flex;gap:8px;margin-top:10px"><input type="date" id="bdIn" max="${new Date().toISOString().slice(0,10)}" value="${esc(S.bdIn||"")}" aria-label="${tr("Дата народження")}" style="flex:1;min-width:0;min-height:44px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);color:var(--text);font:inherit;color-scheme:inherit"><button class="pill on" data-ly="bd-save" ${S.bdBusy?"disabled":""}>${tr("Зберегти")}</button></div></div>`}</div>`:""}
-  ${hist.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Історія балів")}</div><div class="card" style="padding:4px 14px">${hist.map((h,i)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;${i<hist.length-1?"border-bottom:1px solid var(--line)":""}"><span style="color:var(--soft)">${esc(histT(h.text))}</span><b style="color:${h.points>0?"var(--ok)":"var(--bad)"};white-space:nowrap">${h.points>0?"+":"−"}${Math.abs(h.points)}</b></div>`).join("")}</div></div>`:""}
+  ${R.rewards.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Обміняти бали")}</div><div style="display:flex;flex-direction:column;gap:8px">${R.rewards.map(r=>{const ok=ly.points>=r.cost;return `<div class="card" style="display:flex;align-items:center;gap:12px;padding:11px 12px"><div style="width:44px;height:44px;border-radius:var(--r-sm);background:var(--pic);display:grid;place-items:center;font-size:22px;flex:none">${esc(r.emoji)}</div><div style="flex:1;min-width:0"><b style="display:block">${esc(rwName(r))}</b><span style="font-family:var(--hf),sans-serif;font-weight:700;font-size:13px;color:var(--acc)">${r.cost} ${ptsW(r.cost)}</span>${ok?"":`<div class="bar" style="height:4px;width:120px;max-width:100%;margin-top:6px"><b style="width:${Math.round(ly.points/r.cost*100)}%"></b></div>`}</div><button class="pill ${ok?"on":""}" data-ly="x:${r.i}" ${ok?"":"disabled"} style="flex:none;${ok?"":"opacity:.6;color:var(--mute)"}">${ok?tr("Обміняти"):tr("ще {n}",{n:r.cost-ly.points})}</button></div>`;}).join("")}</div></div>`:""}
+  ${bd.enabled?`<div><div class="cap" style="margin-bottom:8px">${tr("День народження")}</div>${ly.birthday?`<div class="card" style="padding:14px"><b>🎂 ${esc(bdText)}</b><div style="color:var(--soft);font-size:12.5px;margin-top:4px">${tr("За {d} до свята прийде подарунок: «{x}», діє {v}.",{d:daysW(bd.daysBefore),x:esc(bdName(bd)),v:daysW(bd.validDays)})}</div></div>`
+    :`<div class="card" style="padding:14px"><b>${tr("🎂 Отримайте подарунок на день народження")}</b><div style="color:var(--soft);font-size:12.5px;margin-top:4px">${tr("Вкажіть дату, і за {d} до свята ми подаруємо «{x}». Змінити дату потім не можна.",{d:daysW(bd.daysBefore),x:esc(bdName(bd))})}</div><div style="display:flex;gap:8px;margin-top:10px"><input type="date" id="bdIn" max="${new Date().toISOString().slice(0,10)}" value="${esc(S.bdIn||"")}" aria-label="${tr("Дата народження")}" style="flex:1;min-width:0;min-height:44px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);color:var(--text);font:inherit;color-scheme:inherit"><button class="pill on" data-ly="bd-save" ${S.bdBusy?"disabled":""}>${tr("Зберегти")}</button></div></div>`}</div>`:""}
+  ${hist.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Історія балів")}</div><div class="card" style="padding:4px 14px">${hist.map((h,i)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;${i<hist.length-1?"border-bottom:1px solid var(--line)":""}"><span style="color:var(--soft)">${esc(isEn()&&h.text_en?h.text_en:histT(h.text))}</span><b style="color:${h.points>0?"var(--ok)":"var(--bad)"};white-space:nowrap">${h.points>0?"+":"−"}${Math.abs(h.points)}</b></div>`).join("")}</div></div>`:""}
   <details class="card" style="padding:12px 14px"><summary style="cursor:pointer;font-weight:600">${tr("Як це працює")}</summary><ul style="padding-left:18px;margin:8px 0 0;color:var(--soft);font-size:13px">${how.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ul></details>
   ${ord.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Мої замовлення")}</div><div style="display:flex;flex-direction:column;gap:10px">${ord.slice(0,3).map((o,i)=>`<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:13px">${esc(o.number)}</b><span style="color:var(--mute);font-size:12px">${esc(o.date||"")}</span></div><div style="color:var(--soft);margin:6px 0">${o.items.map(it=>esc(trItem(it.name))+(it.qty>1?" × "+it.qty:"")).join(", ")}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="color:var(--mute);font-size:12px">${esc(stLabel(o))} · ${money(o.total)}</span><button class="pill on" data-repeat="${i}">${tr("Повторити")}</button></div></div>`).join("")}</div></div>`:""}`;
 }
@@ -1045,12 +1052,12 @@ function lyCode(){
 function lyExchange(i){
   const ly=LY(), r=ly.rules.rewards.find(x=>x.i===i); if(!r) return;
   S.lyX=i;
-  lySheet(`<div style="font-size:40px">${esc(r.emoji)}</div><h2 style="margin:6px 0">${esc(r.name)}</h2><div style="color:var(--soft)">${tr("Списати {p}? Подарунок з’явиться в «Моїх подарунках» на {d}.",{p:'<b style="color:var(--acc)">'+r.cost+" "+ptsW(r.cost)+"</b>",d:daysW(ly.rules.rewardValidDays)})}</div><div id="lyErr" style="color:var(--bad);margin-top:10px"></div>`+lyBtns(tr("Скасувати"),tr("Обміняти"),"x-yes"),tr("Обміняти бали"));
+  lySheet(`<div style="font-size:40px">${esc(r.emoji)}</div><h2 style="margin:6px 0">${esc(rwName(r))}</h2><div style="color:var(--soft)">${tr("Списати {p}? Подарунок з’явиться в «Моїх подарунках» на {d}.",{p:'<b style="color:var(--acc)">'+r.cost+" "+ptsW(r.cost)+"</b>",d:daysW(ly.rules.rewardValidDays)})}</div><div id="lyErr" style="color:var(--bad);margin-top:10px"></div>`+lyBtns(tr("Скасувати"),tr("Обміняти"),"x-yes"),tr("Обміняти бали"));
 }
 async function lyExchangeDo(){
   if(S.lyBusy) return; S.lyBusy=true; const b=document.querySelector('#lySheet [data-ly="x-yes"]'); if(b){b.disabled=true;b.textContent=tr("Обмінюємо…");}
   try{
-    if(!CONFIG.API_URL){ const r=LY().rules.rewards.find(x=>x.i===S.lyX); S.data.loyalty.points-=r.cost; S.data.loyalty.gifts.push({id:Date.now(),emoji:r.emoji,name:r.name,until:new Date(Date.now()+LY().rules.rewardValidDays*864e5).toISOString(),free:r.free,maxValue:r.maxValue}); S.data.loyalty.history.unshift({text:"Обмін: "+r.emoji+" "+r.name,points:-r.cost}); lySheetClose(); toast(tr("Готово! «{x}» у ваших подарунках.",{x:r.name})); renderAll(); return; }
+    if(!CONFIG.API_URL){ const r=LY().rules.rewards.find(x=>x.i===S.lyX); S.data.loyalty.points-=r.cost; S.data.loyalty.gifts.push({id:Date.now(),emoji:r.emoji,name:r.name,until:new Date(Date.now()+LY().rules.rewardValidDays*864e5).toISOString(),free:r.free,maxValue:r.maxValue}); S.data.loyalty.history.unshift({text:"Обмін: "+r.emoji+" "+r.name,points:-r.cost}); lySheetClose(); toast(tr("Готово! «{x}» у ваших подарунках.",{x:rwName(r)})); renderAll(); return; }
     const r=await api("reward-exchange",{rewardIndex:S.lyX});
     if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.notificationOccurred("success");}catch(e){}}
     lySheetClose(); toast((!isEn()&&r&&r.text)||tr("Готово! Подарунок у «Моїх подарунках»."),5000); await refreshBoot();
@@ -1092,7 +1099,8 @@ async function refreshBoot(){
 function renderInfo(){
   // усе з аркуша «Інфо» (адмінка → settings.save); кнопки показуються лише для заповнених полів
   const i=S.data.info||{}; const v=k=>String(i[k]==null?"":i[k]).trim();
-  const name=v("name")||CONFIG.SHOP_NAME, tagline=v("tagline"), desc=("description" in i)?v("description"):v("about");
+  const ve=k=>demo((isEn()&&v(k+"_en"))||v(k)); // англійське поле з адмінки, якщо заповнене
+  const name=ve("name")||CONFIG.SHOP_NAME, tagline=ve("tagline"), desc=demo((isEn()&&v("description_en"))||(("description" in i)?v("description"):v("about")));
   const hrsRows=((v("hours_weekdays")||v("hours_weekend"))?[[tr("Будні (Пн–Пт)"),v("hours_weekdays")||"—"],[tr("Вихідні (Сб–Нд)"),v("hours_weekend")||"—"]]:(i.hours||[])).map(r=>[trHours(r[0]),trHours(r[1])]);
   const tel=v("phone").replace(/[^\d+]/g,"");
   const nick=x=>x.replace(/^@/,"");
@@ -1102,8 +1110,8 @@ function renderInfo(){
   const ss=shopState();
   $("#infoBody").innerHTML=`<div class="card" style="padding:18px;background:linear-gradient(135deg,var(--hero),var(--card))"><div style="font-family:var(--hf),sans-serif;font-weight:700;font-size:22px">${esc(name)}</div>${tagline?`<div style="color:var(--acc2);margin-top:6px;font-weight:600">${esc(tagline)}</div>`:""}${desc?`<div style="color:var(--soft);margin-top:6px;white-space:pre-line">${esc(desc)}</div>`:""}</div>
   ${hrsRows.length?`<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px">${ss.known?`<b style="color:${ss.open?"var(--acc2)":"var(--bad)"}">${ss.open?esc(tr("Відчинено до {t}",{t:ss.close})):esc(ss.text)}</b>`:""}${hrsRows.map(h=>`<div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--mute)">${esc(h[0])}</span><b style="text-align:right">${esc(h[1])}</b></div>`).join("")}</div>`:""}
-  ${v("address")?`<div class="card" style="padding:14px"><div style="color:var(--mute);font-size:12px">${tr("Адреса")}</div><b>${esc(v("address"))}</b></div>`:""}
-  ${tel.replace(/\D/g,"").length>=7?`<a class="btn center" href="tel:${esc(tel)}" style="text-decoration:none">${esc(tr("Подзвонити · {x}",{x:v("phone")}))}</a>`:""}
+  ${ve("address")?`<div class="card" style="padding:14px"><div style="color:var(--mute);font-size:12px">${tr("Адреса")}</div><b>${esc(ve("address"))}</b></div>`:""}
+  ${tel.replace(/\D/g,"").length>=7?`<a class="btn center" href="tel:${esc(tel)}" style="text-decoration:none">${esc(tr("Подзвонити · {x}",{x:demo(v("phone"))}))}</a>`:""}
   ${ig?`<button class="btn center ghost" data-link="${esc(ig)}">Instagram</button>`:""}
   ${map?`<button class="btn center ghost" data-link="${esc(map)}">${tr("Показати на карті")}</button>`:""}
   <div class="card" style="padding:14px"><div style="color:var(--mute);font-size:12px;margin-bottom:8px">${isEn()?"Language · Мова":"Мова · Language"}</div><div style="display:flex;gap:8px">${LANGS.map(x=>`<button class="pill ${LANG===x[0]?"on":""}" data-lang="${x[0]}" style="flex:1" aria-pressed="${LANG===x[0]}">${x[1]} ${x[3]}</button>`).join("")}</div></div>
