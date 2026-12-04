@@ -25,6 +25,14 @@ h1{font-family:var(--hf),sans-serif;font-weight:700;font-size:19px;margin:0}
 .pill{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:600;font-size:13px}
 .pill.on{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
 .row{display:flex;gap:8px;overflow-x:auto}
+/* 04.12: стоп-лист екрана баристи — позиція / опція / категорія, якої зараз немає */
+.na-off{opacity:.5;filter:grayscale(1)}
+.na-tag{flex:none;font-size:11.5px;font-weight:700;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r-sm);padding:6px 8px;white-space:nowrap}
+.pill:disabled{opacity:.45;text-decoration:line-through;cursor:not-allowed}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.na-warn{color:var(--bad);font-size:12px;font-weight:600;margin-top:2px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;max-height:210px;overflow-y:auto}
+.slots .pill{min-width:72px}
 .btn{min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-radius:var(--r);background:var(--acc);color:var(--on);font-weight:700;font-size:15px;border:0;width:100%}
 .btn.center{justify-content:center}
 .btn.ghost{background:transparent;border:1px solid var(--acc);color:var(--acc)}
@@ -176,7 +184,7 @@ const CONFIG = {
   API_URL: "https://exponent-energize-donated.ngrok-free.dev/webhook/miniapp",   // порожньо = демо-режим
   SHOP_NAME: "Coffee AI"
 };
-const APP_VER="2026-12-03a"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
+const APP_VER="2026-12-04a"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
 // тема більше не вшита: кольори, шрифт, заокруглення й вигляд меню приходять з сайту адміна (bootstrap → appearance), див. applyAppearance у <head>
 
 /* ===== ДЕМО-ДАНІ (у бойовому режимі приходять з API) ===== */
@@ -219,7 +227,7 @@ DEMO.loyalty={rules:{pointsPer:10,welcome:50,expireDays:90,rewardValidDays:14,
   points:95,stamps:7,expiresAt:new Date(Date.now()+80*864e5).toISOString(),
   gifts:[{id:1,kind:"reward",emoji:"🥐",name:"Кава + круасан",until:new Date(Date.now()+9*864e5).toISOString(),free:["Кава","Випічка"],maxValue:150}],
   history:[{text:"Замовлення COFFEE-2611-1",points:9},{text:"Обмін: 🍯 Сироп або додатковий шот",points:-30},{text:"Вітальні бали",points:50}],birthday:null,code:"482115"};
-const S = {screen:"menu",cat:"Популярне",q:"",cart:{},gift:null,pickup:"Якнайшвидше",comment:"",
+const S = {screen:"menu",cat:"Популярне",q:"",cart:{},gift:null,pickup:"Якнайшвидше",pickMode:"asap",pickDay:"",here:false,phone:"",comment:"",
   prod:null,day:0,slot:"16:00",guests:2,data:null,last:null};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -287,7 +295,12 @@ const I18N={en:{
  "Оберіть дату народження":"Choose your date of birth","Дату збережено. Подарунок прийде до свята 🎉":"Date saved. The gift will come before your birthday 🎉","Не вдалося зберегти дату.":"Could not save the date.",
  // інфо
  "Будні (Пн–Пт)":"Weekdays (Mon–Fri)","Вихідні (Сб–Нд)":"Weekend (Sat–Sun)","Адреса":"Address","Подзвонити · {x}":"Call · {x}","Показати на карті":"Show on the map","Написати адміністратору":"Write to the administrator","версія {v}":"version {v}",
- "Напишіть боту в чаті":"Write to the bot in the chat","Відкрийте міні-апп у Telegram":"Open the mini app in Telegram","Мова":"Language"
+ "Напишіть боту в чаті":"Write to the bot in the chat","Відкрийте міні-апп у Telegram":"Open the mini app in Telegram","Мова":"Language",
+ // 04.12: стоп-лист, час очікування, «Забрати о…», на місці / з собою
+ "Немає зараз":"Unavailable","Немає":"Unavailable","«{x}» вже немає, замініть напій":"«{x}» is no longer available, please change the drink","Цієї позиції зараз немає, приберіть її з кошика":"This item is unavailable now, please remove it from the cart",
+ "Деяких позицій або опцій уже немає. Замініть їх, щоб оформити замовлення.":"Some items or options are no longer available. Replace them to place the order.","Замініть недоступне":"Replace unavailable items","Оберіть інший варіант":"Choose another option",
+ "Орієнтовно ~{n} хв":"About ~{n} min","На певний час":"At a set time","Будемо готові о {t}":"We'll have it ready at {t}","Будемо готові {d} о {t}":"We'll have it ready {d} at {t}",
+ "Як забираєте?":"How will you have it?","З собою":"To go","На місці":"Here","Телефон для баристи (необов'язково)":"Phone for the barista (optional)"
 }};
 let LANG=(()=>{try{const l=localStorage.getItem("ca_lang");return LANGS.some(x=>x[0]===l)?l:"uk";}catch(e){return "uk";}})();
 const t=(s,v)=>{let r=(LANG!=="uk"&&I18N[LANG]&&I18N[LANG][s])||s; if(v) r=r.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m); return r;};
@@ -338,6 +351,7 @@ const ERR_EN=[
  [/^Коментар задовгий: максимум (\d+)/,m=>"The comment is too long: "+m[1]+" characters max."],[/^Некоректний коментар/,()=>"Invalid comment."],[/^Кошик порожній/,()=>"Your cart is empty."],
  [/^Забагато позицій: максимум (\d+)/,m=>"Too many items: "+m[1]+" max."],[/^Некоректна позиція/,()=>"Invalid item in the order. Refresh the page and try again."],
  [/^Кількість кожної позиції — від 1 до (\d+)/,m=>"Quantity of each item: from 1 to "+m[1]+"."],[/^Цієї позиції вже немає в меню/,()=>"This item is no longer on the menu. Refresh the page and try again."],
+ [/^«(.+?)»: «(.+)» зараз немає\./,m=>"«"+trItem(m[1])+"»: «"+optL(m[2])+"» is not available now. Please change the drink in the cart."],
  [/^«(.+)» зараз немає в наявності/,m=>"«"+trItem(m[1])+"» is not available right now. Remove it from the cart."],
  [/^Такого об’єму для «(.+)» вже немає/,m=>"This size of «"+trItem(m[1])+"» is no longer available. Refresh the page and try again."],
  [/^Такого молока для «(.+)» вже немає/,m=>"This milk for «"+trItem(m[1])+"» is no longer available. Refresh the page and try again."],
@@ -508,7 +522,9 @@ async function load(){
     if(cached&&cached.menu){ S.data=cached; toast(tr("Немає зв'язку. Показано збережене меню."),4000); }
     else { S.data=DEMO; toast(tr("Працюємо в демо-режимі")); }
   }
-  pruneCart(); renderAll(); loadOrders();
+  // телефон для баристи: збережений на пристрої → телефон з останньої броні
+  try{ S.phone=localStorage.getItem("ca_phone")||""; }catch(e){} if(!S.phone&&S.data&&S.data.booking&&S.data.booking.phone) S.phone=String(S.data.booking.phone);
+  pruneCart(); renderAll(); loadOrders(); startLive();
   const tb=new URLSearchParams(location.search).get("tab"); if(["menu","book","bonus","info"].includes(tb)) go(tb);
 }
 
@@ -522,6 +538,34 @@ function go(name){
   renderAll(); if(name==="book") loadSlots(); if(name==="bonus"||name==="menu") loadOrders(); if(name==="track") startPoll(); else stopPoll(); const sc=document.querySelector("#s-"+name+" .scroll"); if(sc) sc.scrollTop=0;
 }
 const item=id=>S.data.menu.find(m=>m.id===id);
+/* ===== 04.12: СТОП-ЛИСТ і ЧАС ОЧІКУВАННЯ з екрана баристи (bootstrap.avail/wait, далі /miniapp/live кожні 45 с) ===== */
+// avail.items — id позицій, avail.opts — "milk:вівсяне" / "size:350 мл" / "addon:caramel" (мітки в нижньому регістрі); сервер перевіряє те саме
+const AV=()=>(S.data&&S.data.avail)||{items:[],opts:[]};
+const itemOut=m=>!!m&&(AV().items||[]).includes(String(m.id));
+const optOut=ref=>(AV().opts||[]).includes(String(ref).toLowerCase());
+const sizeOut=o=>!!o&&optOut("size:"+o.l), milkOut=o=>!!o&&optOut("milk:"+o.l), addOut=a=>!!a&&optOut("addon:"+a.id);
+const milkName=l=>/молок/i.test(l)?l:l+" молоко";
+const WAITM=()=>[5,10,15,20].includes(+(S.data&&S.data.wait))?+S.data.wait:10;
+// чого з рядка кошика зараз немає: {item:true} | {opt:"Вівсяне молоко"} | null
+function lineOut(k,m){
+  if(itemOut(m)) return {item:true};
+  const o=keyOpts(k,m), sz=(m.sizes||[])[o.size], mk=(m.milks||[])[o.milk];
+  if(sizeOut(sz)) return {opt:sz.l}; if(milkOut(mk)) return {opt:milkName(mk.l)};
+  const a=(m.addons||[]).find(x=>o.adds.includes(x.id)&&addOut(x)); if(a) return {opt:adName(a)};
+  return null;
+}
+let liveT=null;
+async function liveRefresh(){
+  if(!S.data||S.data===DEMO||!CONFIG.API_URL||document.hidden) return;
+  try{ const r=await api("live",{}); if(!r||!r.avail) return;
+    const ch=JSON.stringify([S.data.avail||null,S.data.wait||null])!==JSON.stringify([r.avail,r.wait]);
+    S.data.avail=r.avail; S.data.wait=r.wait; if(!ch) return;
+    try{ localStorage.setItem("ca_boot",JSON.stringify(S.data)); }catch(e){}
+    // поле вводу у фокусі (коментар, телефон, пошук) — не перемальовуємо його екран, щоб не губився фокус
+    const ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ if(S.screen!=="menu") renderMenu(); } else renderAll();
+  }catch(e){}
+}
+function startLive(){ if(liveT) return; liveT=setInterval(liveRefresh,45000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) liveRefresh(); }); }
 /* ===== КОШИК: ключ рядка = "id|об'єм|молоко" (мітки через encodeURIComponent, стандартний варіант = порожньо); сервер розбирає його сам ===== */
 const keyDec=x=>{try{return decodeURIComponent(x)}catch(e){return x}};
 // індекси вибраних варіантів за ключем; невідома мітка → стандартний варіант (0)
@@ -554,7 +598,9 @@ function openProd(id,from){
   const m=item(id); if(!m) return;
   const k=from==="cart"?null:lastLineOf(id);
   S.prod=id; S.edit=k; S.editFrom=k?"menu":null;
-  S.opt=k?Object.assign(keyOpts(k,m),{qty:S.cart[k]}):{size:0,milk:0,adds:[],qty:1};
+  // новий напій: стандартний варіант, а якщо його немає в стоп-листі — перший доступний
+  const firstOk=(list,out)=>{ const i=(list||[]).findIndex(o=>!out(o)); return i>0?i:0; };
+  S.opt=k?Object.assign(keyOpts(k,m),{qty:S.cart[k]}):{size:firstOk(m.sizes,sizeOut),milk:firstOk(m.milks,milkOut),adds:[],qty:1};
   go("prod");
 }
 function openEdit(k){ const m=item(k.split("|")[0]); if(!m||!S.cart[k]) return; S.prod=m.id; S.edit=k; S.editFrom="cart"; S.opt=Object.assign(keyOpts(k,m),{qty:S.cart[k]}); go("prod"); }
@@ -609,23 +655,28 @@ function renderMenu(){
   const gw=ly.gifts[0]; $("#promo").classList.toggle("hide",!gw);
   if(gw) $("#promo").innerHTML=`<div class="cap" style="color:var(--acc2);font-weight:700">${tr("Ваш подарунок")}</div><div style="font-family:var(--hf),sans-serif;font-weight:700;font-size:22px;line-height:1.1;margin:6px 0 10px">${esc(gw.emoji||"🎁")} ${esc(giftName(gw))}</div><div style="color:var(--soft);font-size:12.5px">${tr("Діє до {d} · застосуйте в кошику",{d:dShort(gw.until)})}${ly.gifts.length>1?tr(" · ще {n} в «Бонусах»",{n:ly.gifts.length-1}):""}</div>`;
   const cats=["Популярне",...new Set(S.data.menu.map(m=>m.cat))];
-  $("#cats").innerHTML=cats.map(c=>`<button class="pill ${c===S.cat?"on":""}" data-cat="${esc(c)}">${esc(catName(c))}</button>`).join("");
+  // категорія, де зараз немає жодної позиції (стоп-лист), — сіра
+  const catOff=c=>c!=="Популярне"&&S.data.menu.filter(m=>m.cat===c).every(itemOut);
+  $("#cats").innerHTML=cats.map(c=>`<button class="pill ${c===S.cat?"on":""} ${catOff(c)?"na-off":""}" data-cat="${esc(c)}">${esc(catName(c))}</button>`).join("");
   const q=S.q.trim().toLowerCase();
   let list=S.data.menu.filter(m=>q?(m.name+" "+m.tags+" "+m.desc+" "+(m.name_en||"")+" "+(m.desc_en||"")).toLowerCase().includes(q):(S.cat==="Популярне"?m.pop:m.cat===S.cat));
   // вигляд меню з сайту адміна: tiles — плитки у 2 колонки (як було), list — рядки з фото зліва
   const asList=(window.AP&&window.AP.view)==="list";
   $("#items").style.gridTemplateColumns=asList?"minmax(0,1fr)":"";
-  $("#items").innerHTML=list.length?list.map(m=>asList?`<div class="card" style="display:flex;align-items:center;gap:12px;padding:10px">
-    <div class="pic" data-prod="${m.id}" style="width:64px;height:64px;flex:none;border-radius:var(--r-sm);font-size:22px">${pic(m)}</div>
-    <div style="flex:1;min-width:0"><button data-prod="${m.id}" style="background:none;border:0;color:var(--text);font-weight:700;font-size:14px;padding:0;text-align:left">${esc(nm(m))}</button>
+  // позиції зі стоп-листа: сірі, без «+» і без відкриття картки, з міткою «Немає зараз»
+  const pa=m=>itemOut(m)?"":` data-prod="${m.id}"`;
+  const plus=(m,st)=>itemOut(m)?`<span class="na-tag">${tr("Немає зараз")}</span>`:`<button class="sq acc" data-add="${m.id}" aria-label="${esc(tr("Додати {x}",{x:nm(m)}))}"${st||""}>+</button>`;
+  $("#items").innerHTML=list.length?list.map(m=>asList?`<div class="card" style="display:flex;align-items:center;gap:12px;padding:10px"${itemOut(m)?' aria-disabled="true"':""}>
+    <div class="pic ${itemOut(m)?"na-off":""}"${pa(m)} style="width:64px;height:64px;flex:none;border-radius:var(--r-sm);font-size:22px">${pic(m)}</div>
+    <div style="flex:1;min-width:0" class="${itemOut(m)?"na-off":""}"><button${pa(m)} style="background:none;border:0;color:var(--text);font-weight:700;font-size:14px;padding:0;text-align:left">${esc(nm(m))}</button>
     <div style="color:var(--mute);font-size:12px;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ds(m))}</div>
     <b style="font-size:15px;font-family:var(--hf),sans-serif">${money(m.price)}</b></div>
-    <button class="sq acc" data-add="${m.id}" aria-label="${esc(tr("Додати {x}",{x:nm(m)}))}" style="flex:none">+</button></div>`
-    :`<div class="card" style="overflow:hidden">
-    <div class="pic" data-prod="${m.id}">${pic(m)}</div>
-    <div style="padding:10px 10px 10px 12px"><button data-prod="${m.id}" style="background:none;border:0;color:var(--text);font-weight:700;font-size:14px;padding:0;text-align:left">${esc(nm(m))}</button>
+    ${plus(m,' style="flex:none"')}</div>`
+    :`<div class="card" style="overflow:hidden"${itemOut(m)?' aria-disabled="true"':""}>
+    <div class="pic ${itemOut(m)?"na-off":""}"${pa(m)}>${pic(m)}</div>
+    <div style="padding:10px 10px 10px 12px"><button${pa(m)} class="${itemOut(m)?"na-off":""}" style="background:none;border:0;color:var(--text);font-weight:700;font-size:14px;padding:0;text-align:left">${esc(nm(m))}</button>
     <div style="color:var(--mute);font-size:12px;margin:2px 0 8px">${esc(ds(m).slice(0,28))}</div>
-    <div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:15px;font-family:var(--hf),sans-serif">${money(m.price)}</b><button class="sq acc" data-add="${m.id}" aria-label="${esc(tr("Додати {x}",{x:nm(m)}))}">+</button></div></div></div>`).join(""):`<div style="grid-column:1/-1;color:var(--mute)">${tr("Нічого не знайдено")}</div>`;
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><b style="font-size:15px;font-family:var(--hf),sans-serif" class="${itemOut(m)?"na-off":""}">${money(m.price)}</b>${plus(m)}</div></div></div>`).join(""):`<div style="grid-column:1/-1;color:var(--mute)">${tr("Нічого не знайдено")}</div>`;
   const ao=activeOrder(); $("#activeOrder").classList.toggle("hide",!ao); if(ao) $("#activeTxt").textContent=ao.number+" · "+(stLabel(ao)||tr("у роботі"));
   const t=totals(); $("#cartDock").classList.toggle("hide",!t.count);
   $("#cartCnt").textContent=tr("Кошик · {n} поз.",{n:t.count}); $("#cartSum").textContent=money(t.sum);
@@ -636,7 +687,9 @@ function renderProd(){
   const si=Math.min(S.opt.size||0,Math.max(0,sizes.length-1)), mi=Math.min(S.opt.milk||0,Math.max(0,milks.length-1));
   const adds=(m.addons||[]), sel=(S.opt.adds||[]).filter(id=>adds.some(a=>a.id===id)); S.opt.adds=sel;
   const extra=(sizes[si]?+sizes[si].a||0:0)+(milks[mi]?+milks[mi].a||0:0)+addsSum(m,sel); const price=m.price+extra;
-  const optBtn=(o,i,on,attr)=>`<button class="pill ${on?"on":""}" ${attr}="${i}" style="flex:1">${esc(optL(o.l))}${+o.a?" · +"+(+o.a)+" ₴":""}</button>`;
+  // опція зі стоп-листа: вимкнена, «Немає» (вибрати не можна)
+  const optBtn=(o,i,on,attr,out)=>out?`<button class="pill ${on?"on":""}" disabled aria-disabled="true" style="flex:1">${esc(optL(o.l))} · ${tr("Немає")}</button>`:`<button class="pill ${on?"on":""}" ${attr}="${i}" style="flex:1">${esc(optL(o.l))}${+o.a?" · +"+(+o.a)+" ₴":""}</button>`;
+  const selOut=itemOut(m)||sizeOut(sizes[si])||milkOut(milks[mi])||adds.some(a=>sel.includes(a.id)&&addOut(a));
   const L=v=>Array.isArray(v)?v:String(v||"").split(/[,;]/).map(x=>x.trim()).filter(x=>x&&x!=="—"&&x!=="-");
   const tags=L(m.tags), alg=L(m.allergens);
   const nut=[[tr("ккал"),m.kcal,""],[tr("білки"),m.prot,tr(" г")],[tr("жири"),m.fat,tr(" г")],[tr("вуглеводи"),m.carb,tr(" г")]].filter(x=>x[1]!=null&&x[1]!=="");
@@ -646,9 +699,9 @@ function renderProd(){
   ${tags.length?`<div class="row">${tags.map(t=>`<span class="pill on" style="pointer-events:none;font-size:12px;display:inline-flex;align-items:center;min-height:32px">${esc(tagL(t))}</span>`).join("")}</div>`:""}
   <div style="color:var(--soft)">${esc(ds(m))}</div>
   ${meta?`<div style="color:var(--mute);font-size:13px">${esc(meta)}</div>`:""}
-  ${sizes.length>1?`<div><div class="cap" style="margin-bottom:8px">${tr("Об'єм")}</div><div class="row">${sizes.map((o,i)=>optBtn(o,i,i===si,"data-size")).join("")}</div></div>`:""}
-  ${milks.length>1?`<div><div class="cap" style="margin-bottom:8px">${tr("Молоко")}</div><div class="row">${milks.map((o,i)=>optBtn(o,i,i===mi,"data-milk")).join("")}</div></div>`:""}
-  ${adds.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Добавки · можна кілька")}</div><div style="display:flex;flex-wrap:wrap;gap:8px">${adds.map(a=>{const on=sel.includes(a.id);return `<button class="pill ${on?"on":""}" data-addon="${esc(a.id)}" role="checkbox" aria-checked="${on}">${on?"✓ ":"+ "}${esc(adName(a))} · ${+a.a||0} ₴</button>`}).join("")}</div></div>`:""}
+  ${sizes.length>1?`<div><div class="cap" style="margin-bottom:8px">${tr("Об'єм")}</div><div class="row">${sizes.map((o,i)=>optBtn(o,i,i===si,"data-size",sizeOut(o))).join("")}</div></div>`:""}
+  ${milks.length>1?`<div><div class="cap" style="margin-bottom:8px">${tr("Молоко")}</div><div class="row">${milks.map((o,i)=>optBtn(o,i,i===mi,"data-milk",milkOut(o))).join("")}</div></div>`:""}
+  ${adds.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Добавки · можна кілька")}</div><div style="display:flex;flex-wrap:wrap;gap:8px">${adds.map(a=>{const on=sel.includes(a.id); if(addOut(a)) return `<button class="pill ${on?"on":""}" disabled aria-disabled="true">${esc(adName(a))} · ${tr("Немає")}</button>`; return `<button class="pill ${on?"on":""}" data-addon="${esc(a.id)}" role="checkbox" aria-checked="${on}">${on?"✓ ":"+ "}${esc(adName(a))} · ${+a.a||0} ₴</button>`}).join("")}</div></div>`:""}
   ${nut.length?`<div class="card" style="padding:12px 8px;display:grid;grid-template-columns:repeat(${nut.length},1fr);text-align:center">${nut.map(x=>`<div><b>${esc(x[1])}${x[2]}</b><div style="color:var(--mute);font-size:12px">${x[0]}</div></div>`).join("")}</div>`:""}
   <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--mute)">${tr("Алергени")}</span><b style="text-align:right">${esc(alg.map(tagL).join(", ")||"—")}</b></div></div>`;
   // режим редагування рядка кошика (S.edit = ключ рядка): «‹» веде назад у кошик, кнопка — «Зберегти зміни»
@@ -656,10 +709,10 @@ function renderProd(){
   const back=$("#s-prod [data-go]"); if(back) back.dataset.go=S.edit&&S.editFrom==="cart"?"cart":"menu";
   const label=tr(!S.edit?"Додати":S.editFrom==="menu"?"Оновити в кошику":"Зберегти зміни");
   $("#prodDock").innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="display:flex;align-items:center;gap:2px"><button class="sq" id="pMinus" style="height:52px">−</button><b style="min-width:24px;text-align:center">${S.opt.qty}</b><button class="sq" id="pPlus" style="height:52px">+</button></div>
-  <button class="btn" id="pAdd" style="flex:1"><span>${label}</span><span>${money(price*S.opt.qty)}</span></button></div>
+  <button class="btn" id="pAdd" style="flex:1"${selOut?" disabled":""}><span>${selOut?tr(itemOut(m)?"Немає зараз":"Оберіть інший варіант"):label}</span><span>${money(price*S.opt.qty)}</span></button></div>
   ${S.edit&&S.editFrom==="menu"?`<button id="pAddNew" style="display:block;margin:10px auto 0;background:none;border:0;color:var(--acc);font-size:13px;font-weight:600;padding:6px 10px">${tr("＋ Додати ще один з іншими опціями")}</button>`:""}`;
   $("#pMinus").onclick=()=>{S.opt.qty=Math.max(1,S.opt.qty-1);renderProd();}; $("#pPlus").onclick=()=>{S.opt.qty++;renderProd();};
-  $("#pAdd").onclick=()=>{const key=makeKey(m,si,mi,sel); if(S.edit){ saveEdit(key,S.opt.qty); return; } add(sameLine(key),S.opt.qty); toast(tr("Додано в кошик")); go("menu");};
+  $("#pAdd").onclick=()=>{ if(selOut) return; const key=makeKey(m,si,mi,sel); if(S.edit){ saveEdit(key,S.opt.qty); return; } add(sameLine(key),S.opt.qty); toast(tr("Додано в кошик")); go("menu");};
   const an=$("#pAddNew"); if(an) an.onclick=()=>{ S.edit=null; S.editFrom=null; S.opt={size:0,milk:0,adds:[],qty:1}; renderProd(); };
 }
 // години роботи на день d: [відкриття хв, закриття хв, "ГГ:ХХ", "ГГ:ХХ"], "closed" (вихідний) або null (невідомо)
@@ -700,23 +753,38 @@ function shopStateByHours(){
   for(let k=1;k<=7;k++){ const dd=new Date(isoAdd(now.date,k)+"T12:00:00"), h2=hoursFor(dd); if(h2&&h2!=="closed") return {open:false,known:true,text:tr("Зараз зачинено. Відкриємось {d} о {t}",{d:k===1?tr("завтра"):DW[dd.getDay()],t:h2[2]})}; }
   return {open:false,known:true,text:tr(h==="closed"?"Сьогодні вихідний":"Зараз зачинено")};
 }
-function pickupOptions(ss){
-  if(ss&&!ss.open&&ss.pre) return ss.pre.slots.slice(); // передзамовлення: без «Якнайшвидше»
-  const now=kyivNow(), h=hoursFor(now.d);
-  const closeMin=(h&&h!=="closed")?h[1]:21*60;
-  let t=now.min+15; t=Math.ceil(t/30)*30; const out=["Якнайшвидше"];
-  while(out.length<5&&t<=closeMin-10){out.push(hhmm(t)); t+=30;}
-  return out;
+// 04.12 «Забрати о…»: час кожні 15 хв — сьогодні від «зараз + час очікування» (wait_minutes баристи), інший день від відкриття +15 хв; останній — за 10 хв до закриття (так само перевіряє сервер)
+function daySlots(iso,fromMin){
+  let h=hoursFor(new Date(iso+"T12:00:00")); if(h==="closed") return []; if(!h) h=[0,21*60]; // графік невідомий — як раніше, до 21:00
+  const sl=[]; for(let t=Math.ceil(Math.max(h[0]+15,fromMin||0)/15)*15;t<=h[1]-10&&t<1440;t+=15) sl.push(hhmm(t)); return sl;
+}
+// дні для «На певний час»: зачинено → лише день передзамовлення; відчинено → сьогодні + наступний робочий день (той самий, що preDay на сервері)
+function slotDays(ss){
+  const now=kyivNow();
+  if(ss&&!ss.open&&ss.pre){ const iso=ss.pre.date; return [{date:iso,slots:daySlots(iso,iso===now.date?now.min+WAITM():0)}].filter(d=>d.slots.length); }
+  const out=[{date:now.date,slots:daySlots(now.date,now.min+WAITM())}];
+  for(let k=1;k<=7;k++){ const iso=isoAdd(now.date,k), h=hoursFor(new Date(iso+"T12:00:00")); if(!h) break; if(h==="closed") continue; const sl=daySlots(iso,0); if(sl.length){ out.push({date:iso,slots:sl}); break; } }
+  return out.filter(d=>d.slots.length);
+}
+// узгоджує вибір у S (режим, день, час) з тим, що зараз можна обрати
+function syncPickup(ss){
+  const pre=ss&&!ss.open&&ss.pre, days=slotDays(ss);
+  if(pre) S.pickMode="time";
+  if(S.pickMode==="time"){ const d=days.find(x=>x.date===S.pickDay)||days[0];
+    if(d){ S.pickDay=d.date; if(!d.slots.includes(S.pickup)) S.pickup=d.slots[0]; } else if(!pre) S.pickMode="asap"; }
+  if(S.pickMode!=="time"){ S.pickup="Якнайшвидше"; S.pickDay=""; }
+  return days;
 }
 function renderCart(){
   const L=lines(), t=totals(), p=S.data.profile;
   const ss=shopState();
   if(!L.length){ $("#cartBody").innerHTML=`<div style="color:var(--mute);text-align:center;padding:40px 0">${tr("Кошик порожній")}</div>`; $("#orderBtn").disabled=true; $("#orderSum").textContent=""; return; }
-  const pre=!ss.open&&ss.pre?ss.pre:null, opts=pickupOptions(ss);
-  if(!opts.includes(S.pickup)) S.pickup=opts[0];
-  $("#orderBtn").disabled=false; $("#orderBtn span:first-child").textContent=tr(ss.open?"Оформити замовлення":pre?"Передзамовити":"Зараз зачинено");
+  const pre=!ss.open&&ss.pre?ss.pre:null, days=syncPickup(ss);
+  // стоп-лист: рядки, яких уже немає, блокують оформлення, поки їх не замінять
+  const outs=L.map(l=>lineOut(l.k,l.m)), blocked=outs.some(Boolean);
+  $("#orderBtn").disabled=blocked; $("#orderBtn span:first-child").textContent=tr(blocked?"Замініть недоступне":ss.open?"Оформити замовлення":pre?"Передзамовити":"Зараз зачинено");
   // 02.12: коли зачинено — спокійна плашка про передзамовлення замість блокування
-  const warn=(pre?`<div class="card" style="padding:12px 14px"><b>${tr("🗓 Зараз зачинено")}</b><div style="color:var(--soft);margin-top:4px">${esc(tr("Приймаємо замовлення на {d} з {t}. Оберіть час самовивозу нижче.",{d:dayWord(pre.date),t:pre.slots[0]}))}</div></div>`
+  const warn=(blocked?`<div class="card" style="border-color:var(--bad);padding:12px 14px"><b style="color:var(--bad)">${tr("Деяких позицій або опцій уже немає. Замініть їх, щоб оформити замовлення.")}</b></div>`:"")+(pre?`<div class="card" style="padding:12px 14px"><b>${tr("🗓 Зараз зачинено")}</b><div style="color:var(--soft);margin-top:4px">${esc(tr("Приймаємо замовлення на {d} з {t}. Оберіть час самовивозу нижче.",{d:dayWord(pre.date),t:pre.slots[0]}))}</div></div>`
     :!ss.open?`<div class="card" style="border-color:var(--bad);padding:12px 14px"><b style="color:var(--bad)">${tr("Замовлення зараз не приймаються")}</b><div style="color:var(--soft);margin-top:4px">${esc(tr("{x}. Кошик збережеться.",{x:ss.text}))}</div></div>`:"")+(S.err?`<div class="card" style="border-color:var(--bad);padding:12px 14px"><b style="color:var(--bad)">${tr("Не вдалося оформити")}</b><div style="color:var(--soft);margin-top:4px">${esc(S.err)}</div></div>`:"");
   // подарунок більше не підходить до кошика (прибрали позиції) — знімаємо його
   if(S.gift!=null&&(!t.gift||!(t.giftAmt>0))){ S.gift=null; return renderCart(); }
@@ -724,36 +792,49 @@ function renderCart(){
   const gifts=LY().gifts;
   const giftBlock=t.gift?`<div class="card" style="border-color:var(--acc);padding:12px 14px;display:flex;align-items:center;gap:12px"><div style="font-size:24px">${esc(t.gift.emoji||"🎁")}</div><div style="flex:1;min-width:0"><b>${esc(giftName(t.gift))}</b><div style="color:var(--mute);font-size:12px">${freeShow.length?esc(freeShow.join(", "))+" · ":""}−${money(t.giftAmt)}</div></div><button class="pill" data-ly="gift-off">${tr("Прибрати")}</button></div>`
     :gifts.length?`<div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>🎁 ${gifts.length===1?tr("У вас є подарунок"):tr("У вас є подарунки: {n}",{n:gifts.length})}</b><div style="color:var(--mute);font-size:12px">${gifts.length===1?esc(tr("{x} · до {d}",{x:giftName(gifts[0]),d:dShort(gifts[0].until)})):tr("Оберіть, який застосувати")}</div></div><button class="pill on" data-ly="gift-open">${tr("Застосувати подарунок")}</button></div>`:"";
-  const upsell=S.data.menu.filter(m=>!L.find(l=>l.m.id===m.id)).slice(0,2);
-  $("#cartBody").innerHTML=warn+`<div class="card" style="padding:4px 12px;overflow:hidden">${L.map(l=>`<div class="cline" data-edit="${esc(l.k)}" role="button" tabindex="0" aria-label="${esc(tr("Змінити {x}",{x:nm(l.m)}))}" style="display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)">
+  const upsell=S.data.menu.filter(m=>!L.find(l=>l.m.id===m.id)&&!itemOut(m)).slice(0,2);
+  const outTxt=(i)=>{ const o=outs[i]; return o?`<div class="na-warn">${esc(o.item?tr("Цієї позиції зараз немає, приберіть її з кошика"):tr("«{x}» вже немає, замініть напій",{x:optL(o.opt)}))}</div>`:""; };
+  $("#cartBody").innerHTML=warn+`<div class="card" style="padding:4px 12px;overflow:hidden">${L.map((l,li)=>`<div class="cline" data-edit="${esc(l.k)}" role="button" tabindex="0" aria-label="${esc(tr("Змінити {x}",{x:nm(l.m)}))}" style="display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)">
     <div class="pic" style="width:52px;height:52px;border-radius:var(--r-sm);flex:none">${pic(l.m)}</div>
-    <div style="flex:1;min-width:0"><b>${esc(nm(l.m))}</b>${optText(l.k,l.m)?`<div style="color:var(--soft);font-size:12px">${esc(optText(l.k,l.m))}</div>`:""}<div style="color:var(--mute);font-size:12px">${money(l.price)}${t.gift&&freeNames.includes(l.m.name)?tr(" · 🎁 подарунок"):""}</div></div>
+    <div style="flex:1;min-width:0"><b>${esc(nm(l.m))}</b>${optText(l.k,l.m)?`<div style="color:var(--soft);font-size:12px">${esc(optText(l.k,l.m))}</div>`:""}<div style="color:var(--mute);font-size:12px">${money(l.price)}${t.gift&&freeNames.includes(l.m.name)?tr(" · 🎁 подарунок"):""}</div>${outTxt(li)}</div>
     <div data-noedit style="display:flex;align-items:center;gap:4px;cursor:default"><button class="sq" data-dec="${l.k}" aria-label="${tr("Менше")}">−</button><b style="min-width:18px;text-align:center">${l.q}</b><button class="sq" data-inc="${l.k}" aria-label="${tr("Більше")}">+</button></div></div>`).join("")}</div>
   <div><div class="cap" style="margin-bottom:8px">${tr("До цього пасує")}</div><div class="row">${upsell.map(m=>`<div class="card" style="flex:none;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px"><div><b style="font-size:13px">${esc(nm(m))}</b><div style="color:var(--mute);font-size:12px">${money(m.price)}</div></div><button class="sq acc" data-add="${m.id}" aria-label="${esc(tr("Додати {x}",{x:nm(m)}))}">+</button></div>`).join("")}</div></div>
   ${giftBlock}
-  <div><div class="cap" style="margin-bottom:8px">${tr("Коли забрати")}${pre?" · "+esc(dayWord(pre.date)):""}</div><div class="row">${opts.map(x=>`<button class="pill ${S.pickup===x?"on":""}" data-pick="${x}">${esc(tr(x))}</button>`).join("")}</div></div>
+  <div><div class="cap" style="margin-bottom:8px">${tr("Коли забрати")}${pre?" · "+esc(dayWord(pre.date)):""}</div>
+    <div class="row">${pre?"":`<button class="pill ${S.pickMode!=="time"?"on":""}" data-pm="asap" style="flex:1">${tr("Якнайшвидше")}</button>`}${days.length?`<button class="pill ${S.pickMode==="time"?"on":""}" data-pm="time" style="flex:1">${tr("На певний час")}</button>`:""}</div>
+    ${S.pickMode!=="time"?`<div style="color:var(--soft);font-size:13px;margin-top:8px">⏱ ${esc(tr("Орієнтовно ~{n} хв",{n:WAITM()}))}</div>`
+    :`${days.length>1?`<div class="row" style="margin-top:8px">${days.map(d=>`<button class="pill ${S.pickDay===d.date?"on":""}" data-pday="${d.date}" style="flex:1">${esc(dayWord(d.date).replace(/^./,c=>c.toUpperCase()))}</button>`).join("")}</div>`:""}
+    <div class="slots" style="margin-top:8px">${((days.find(d=>d.date===S.pickDay)||{}).slots||[]).map(x=>`<button class="pill ${S.pickup===x?"on":""}" data-slot="${x}">${x}</button>`).join("")}</div>`}</div>
+  <div><div class="cap" style="margin-bottom:8px">${tr("Як забираєте?")}</div><div class="row"><button class="pill ${!S.here?"on":""}" data-here="0" style="flex:1">🥡 ${tr("З собою")}</button><button class="pill ${S.here?"on":""}" data-here="1" style="flex:1">🪑 ${tr("На місці")}</button></div></div>
   <input type="text" id="comment" maxlength="300" placeholder="${tr("Коментар до замовлення")}" value="${esc(S.comment)}" aria-label="${tr("Коментар")}">
+  <input type="tel" id="ordPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="${tr("Телефон для баристи (необов'язково)")}" value="${esc(S.phone)}" aria-label="${tr("Телефон")}">
   <div class="card sum" style="padding:12px 14px"><div><span>${tr("Сума")}</span><span>${money(t.sum)}</span></div>${t.giftAmt?`<div><span>${tr("Подарунок")}</span><span>−${money(t.giftAmt)}</span></div>`:""}<div class="t"><span>${tr("До сплати")}</span><span>${money(t.pay)}</span></div><div style="color:var(--mute);font-size:12px;padding-top:8px">${tr("Підсумок орієнтовний: точну суму покаже оформлене замовлення.")}</div></div>`;
   $("#orderSum").textContent=money(t.pay);
 }
 async function placeOrder(){
   const _s=shopState(), _pre=!_s.open&&_s.pre?_s.pre:null;
   if(!_s.open&&!_pre){ toast(tr("⛔ {x}. Кошик збережено — замовте, коли ми відкриємось.",{x:_s.text}),9000); if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.notificationOccurred("warning");}catch(e){}} return; }
-  if(_pre&&!_pre.slots.includes(S.pickup)){ S.pickup=_pre.slots[0]; renderCart(); toast(tr("Оберіть час самовивозу"),4000); return; }
+  if(lines().some(l=>lineOut(l.k,l.m))){ renderCart(); toast(tr("Деяких позицій або опцій уже немає. Замініть їх, щоб оформити замовлення."),6000); return; }
+  // «На певний час»: вибраний час має бути серед доступних саме зараз (час минає, поки кошик відкритий)
+  const _days=slotDays(_s), _timed=S.pickMode==="time"||!!_pre;
+  if(_timed&&!_days.some(d=>d.date===S.pickDay&&d.slots.includes(S.pickup))){ renderCart(); toast(tr("Оберіть час самовивозу"),4000); return; }
   if(S.busy) return; S.busy=true; const ob=$("#orderBtn"); ob.disabled=true; ob.querySelector("span:first-child").textContent=tr("Надсилаємо…");
   const t=totals(), L=lines();
-  let order={number:"COFFEE-"+new Date().toISOString().slice(8,10)+new Date().toISOString().slice(5,7)+"-DEMO",status:"cooking",pickup:S.pickup,total:t.pay,items:L.map(l=>({name:l.m.name,qty:l.q,price:l.price}))};
+  const _pick=_timed?S.pickup:"Якнайшвидше";
+  let order={number:"COFFEE-"+new Date().toISOString().slice(8,10)+new Date().toISOString().slice(5,7)+"-DEMO",status:"cooking",pickup:_pick,wait:WAITM(),at:_timed?S.pickup:"",total:t.pay,items:L.map(l=>({name:l.m.name,qty:l.q,price:l.price}))};
   const giftId=t.gift&&t.giftAmt>0?t.gift.id:null;
-  if(_pre){ order.pre={date:_pre.date,time:S.pickup}; }
-  try{ const r=await api("order",Object.assign({items:L.map(l=>({id:l.m.id,qty:l.q,key:l.k})),pickup:S.pickup,comment:S.comment},_pre?{pickupDate:_pre.date}:{},giftId!=null?{giftId}:{})); if(r&&r.order) order=r.order; }
+  if(_timed&&S.pickDay!==kyivNow().date){ order.pre={date:S.pickDay,time:S.pickup}; }
+  const _phone=String(S.phone||"").trim();
+  try{ const r=await api("order",Object.assign({items:L.map(l=>({id:l.m.id,qty:l.q,key:l.k})),pickup:_pick,comment:S.comment,here:!!S.here},_phone?{phone:_phone}:{},_timed?{pickupDate:S.pickDay}:{},giftId!=null?{giftId}:{})); if(r&&r.order) order=r.order; }
   catch(e){ S.busy=false; ob.disabled=false; ob.querySelector("span:first-child").textContent=tr(_pre?"Передзамовити":"Оформити замовлення"); const em=errMsg(e,"Немає зв'язку із закладом. Спробуйте ще раз."); S.err=em; toast(em,9000);
-    if(e.status===409&&giftId!=null){ S.gift=null; refreshBoot(); } renderCart(); return; }
+    if(e.status===409&&giftId!=null){ S.gift=null; refreshBoot(); } if(e.status===409) liveRefresh(); renderCart(); return; }
+  try{ if(_phone) localStorage.setItem("ca_phone",_phone); }catch(e){}
   // використаний подарунок одразу зникає з екрана; сервер позначив його сам
   if(giftId!=null&&S.data.loyalty){ S.data.loyalty.gifts=S.data.loyalty.gifts.filter(g=>String(g.id)!==String(giftId)); } S.gift=null;
   S.busy=false; ob.disabled=false; ob.querySelector("span:first-child").textContent=tr("Оформити замовлення");
   if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.notificationOccurred("success");}catch(e){}}
   if(order.pre&&order.pre.date) order.pickup=dayWord(order.pre.date)+", "+order.pre.time+" · "+tr("передзамовлення");
-  S.err=""; order.state=order.state||"new"; S.tick=0; S.last=order; S.cart={}; S.edit=null; saveCart(); S.comment=""; go("track");
+  S.err=""; order.state=order.state||"new"; S.tick=0; S.last=order; S.cart={}; S.edit=null; saveCart(); S.comment=""; S.pickMode="asap"; S.pickup="Якнайшвидше"; S.pickDay=""; go("track");
 }
 function renderTrack(){
   const o=S.last; if(!o) return; $("#ordNum").textContent=o.number;
@@ -766,7 +847,11 @@ function renderTrack(){
      +step(st==="accepted"||st==="ready",st==="new",tr("Заклад прийняв"),st==="new"?tr("Очікуємо підтвердження"):"")
      +step(st==="ready",st==="accepted",tr("Готується"),st==="accepted"?tr("Бариста вже працює над напоями"):"")
      +step(st==="ready",false,tr("Готово до видачі"),"");
-  $("#trackBody").innerHTML=`<div class="card" style="padding:20px;text-align:center;background:linear-gradient(135deg,var(--hero),var(--card))"><div style="font-family:var(--hf),sans-serif;font-weight:700;font-size:20px">${H[0]}</div><div style="color:var(--soft);margin-top:6px">${H[1]}</div>${o.pickup?`<div style="color:var(--soft);margin-top:6px">${esc(tr("Забрати: {x}",{x:tr(o.pickup)}))}</div>`:""}</div>
+  $("#trackBody").innerHTML=`<div class="card" style="padding:20px;text-align:center;background:linear-gradient(135deg,var(--hero),var(--card))"><div style="font-family:var(--hf),sans-serif;font-weight:700;font-size:20px">${H[0]}</div><div style="color:var(--soft);margin-top:6px">${H[1]}</div>${o.pickup?`<div style="color:var(--soft);margin-top:6px">${esc(tr("Забрати: {x}",{x:tr(o.pickup)}))}</div>`:""}${(()=>{ // 04.12: ~N хв (wait_minutes баристи) або «будемо готові о 16:30»
+    if(st==="ready"||st==="cancelled") return ""; let x="";
+    if(o.at) x=o.pre&&o.pre.date&&o.pre.date!==kyivNow().date?tr("Будемо готові {d} о {t}",{d:dayWord(o.pre.date),t:o.at}):tr("Будемо готові о {t}",{t:o.at});
+    else if(o.wait) x=tr("Орієнтовно ~{n} хв",{n:o.wait});
+    return x?`<div style="color:var(--acc2);margin-top:6px;font-weight:700">⏱ ${esc(x)}</div>`:""; })()}</div>
   <div class="card" style="padding:12px 14px">${steps}</div>
   <div class="card sum" style="padding:12px 14px">${o.items.map(i=>`<div><span>${esc(trItem(i.name))}</span><span>${tr("{n} шт.",{n:i.qty})}</span></div>`).join("")}<div class="t"><span>${tr("До сплати")}</span><span>${money(o.total)}</span></div></div>
   ${st==="ready"?`<div class="card" style="border-color:var(--acc);padding:12px 14px;color:var(--acc2);font-weight:600">${tr("Бонуси за це замовлення вже нараховані.")}</div>`:""}`;
@@ -989,7 +1074,7 @@ async function loadOrders(){
 }
 function repeatOrder(i){
   const o=(S.orders||[])[i]; if(!o) return; let ok=0,skip=0;
-  o.items.forEach(it=>{ if(it.id&&item(it.id)){ const k=it.id+"|0|Звичайне"; S.cart[k]=(S.cart[k]||0)+(it.qty||1); ok++; } else skip++; });
+  o.items.forEach(it=>{ if(it.id&&item(it.id)&&!itemOut(item(it.id))){ const k=it.id+"|0|Звичайне"; S.cart[k]=(S.cart[k]||0)+(it.qty||1); ok++; } else skip++; });
   if(!ok){toast(tr("Цих позицій зараз немає в меню"));return;}
   saveCart();
   toast(tr(skip?"Додано. Деяких позицій зараз немає":"Додано в кошик")); go("cart");
@@ -1141,7 +1226,10 @@ document.addEventListener("click",e=>{
   const inc=e.target.closest("[data-inc]"); if(inc){add(inc.dataset.inc,1);return;}
   const dec=e.target.closest("[data-dec]"); if(dec){add(dec.dataset.dec,-1);return;}
   const ed=e.target.closest("[data-edit]"); if(ed){ if(!e.target.closest("[data-noedit]")) openEdit(ed.dataset.edit); return; }
-  const pk=e.target.closest("[data-pick]"); if(pk){S.pickup=pk.dataset.pick;renderCart();return;}
+  const pm=e.target.closest("[data-pm]"); if(pm){S.pickMode=pm.dataset.pm;renderCart();return;}
+  const pdy=e.target.closest("[data-pday]"); if(pdy){S.pickDay=pdy.dataset.pday;S.pickup="";renderCart();return;}
+  const sl=e.target.closest("[data-slot]"); if(sl){S.pickup=sl.dataset.slot;renderCart();return;}
+  const hr=e.target.closest("[data-here]"); if(hr){S.here=hr.dataset.here==="1";renderCart();return;}
   const bxs=e.target.closest("[data-bxs]"); if(bxs&&!bxs.disabled){ if(bxs.dataset.bxs==="yes") bkCancel(); else if(!S.bkCancelling) bkSheetClose(); return; }
   const bx=e.target.closest("[data-bx]"); if(bx){bkSheet(bx.dataset.bx);return;}
   const bz=e.target.closest("[data-bz]"); if(bz){const b=bkState();b.zone=bz.dataset.bz;b.time="";S.bkNotice="";renderBook();loadSlots();return;}
@@ -1173,6 +1261,7 @@ $("#orderBtn").onclick=placeOrder;
 document.addEventListener("input",e=>{
   const id=e.target.id;
   if(id==="comment") S.comment=e.target.value;
+  if(id==="ordPhone") S.phone=e.target.value;
   // крок 3 бронювання: зберігаємо введене без перемальовування (щоб не губився фокус) і оновлюємо «Далі»
   if(id==="bkName"||id==="bkPhone"||id==="bkNote"){ const b=bkState(); b[{bkName:"name",bkPhone:"phone",bkNote:"note"}[id]]=e.target.value; bkDock(); }
 });
