@@ -24,6 +24,7 @@ h1{font-family:var(--hf),sans-serif;font-weight:700;font-size:19px;margin:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .pill{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:600;font-size:13px}
 .pill.on{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.ltag{display:inline-block;vertical-align:1px;font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 5px;border-radius:5px;margin-right:7px;background:var(--acc);color:var(--on)}.pill.on .ltag{background:var(--on);color:var(--acc)}
 .row{display:flex;gap:8px;overflow-x:auto}
 /* 04.12: стоп-лист екрана баристи — позиція / опція / категорія, якої зараз немає */
 .na-off{opacity:.5;filter:grayscale(1)}
@@ -184,7 +185,7 @@ const CONFIG = {
   API_URL: "https://exponent-energize-donated.ngrok-free.dev/webhook/miniapp",   // порожньо = демо-режим
   SHOP_NAME: "Coffee AI"
 };
-const APP_VER="2026-12-04a"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
+const APP_VER="2026-12-05b"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
 // тема більше не вшита: кольори, шрифт, заокруглення й вигляд меню приходять з сайту адміна (bootstrap → appearance), див. applyAppearance у <head>
 
 /* ===== ДЕМО-ДАНІ (у бойовому режимі приходять з API) ===== */
@@ -236,7 +237,7 @@ const money=n=>Math.round(n)+" ₴";
    Словник — тут, в одному місці: I18N.en["український текст"] = переклад; {n}, {t}… — змінні. Немає перекладу → показується українська.
    Нова мова: додати I18N.xx = {...} і рядок у LANGS (і відповідні tagL/optL, якщо треба).
    Вибір: localStorage «ca_lang» (ставиться одразу при відкритті) → bootstrap.lang/langSet (вибір у боті /language або на іншому пристрої) → POST /miniapp/lang. */
-const LANGS=[["uk","🇺🇦","UA","Українська"],["en","🇬🇧","EN","English"]];
+const LANGS=[["uk","","UA","Українська"],["en","","EN","English"]]; // [код, (прапори прибрано 05.12), тег, назва]
 const I18N={en:{
  // загальне, шапка, вкладки
  "Кав'ярня":"Café","Ваше замовлення":"Your order","Лате, без лактози, веган":"Latte, lactose-free, vegan","Пошук по меню":"Search the menu","Назад":"Back","Кошик":"Cart",
@@ -273,6 +274,9 @@ const I18N={en:{
  "Скасувати бронь?":"Cancel the booking?","Залишити":"Keep it","Так, скасувати":"Yes, cancel","Скасовуємо…":"Cancelling…","Бронь уже скасовано.":"The booking is already cancelled.","Бронь скасовано. Адміністратор отримав повідомлення":"The booking is cancelled. The administrator has been notified",
  "Не вдалося скасувати бронь. Спробуйте ще раз.":"Could not cancel the booking. Please try again.","Коли прийдете?":"When will you come?","Скільки вас буде?":"How many of you?","Як з вами зв'язатися?":"How can we contact you?","Перевірте бронь":"Check your booking",
  "Бронь надіслано":"Booking sent","Адміністратор підтвердить бронь. {x}":"The administrator will confirm the booking. {x}","Нова бронь":"New booking","Крок {n} / 4":"Step {n} / 4",
+ "Підтверджено ✓":"Confirmed ✓","Чекаємо на вас! {x}":"We look forward to seeing you! {x}","Заявку отримано":"Request received","Ми підтвердимо найближчим часом. Відповідь прийде в Telegram.":"We will confirm it shortly. The answer will come in Telegram.",
+ "Запропоновано іншу годину: {t}":"Another time offered: {t}","Відповісти можна в чаті з ботом":"You can answer in the chat with the bot","Скасовано вами":"Cancelled by you","Відхилено":"Declined","зайнято":"full",
+ "Якщо час вільний, бронь підтвердиться одразу. {x}":"If the time is free, the booking is confirmed at once. {x}","Бронь підтвердить бариста, відповідь прийде в Telegram. {x}":"The barista will confirm the booking; the answer will come in Telegram. {x}","Для компанії понад {n} гостей бронь підтверджує бариста.":"For a party of more than {n} guests the barista confirms the booking.",
  "Найближчими днями вільних дат для бронювання немає. Напишіть адміністратору.":"No dates are available for booking in the coming days. Please write to the administrator.","День":"Day","Вільний час":"Free time","Вільних столиків немає. Оберіть інший день.":"No free tables. Choose another day.",
  "Менше гостей":"Fewer guests","Більше гостей":"More guests","{x} · максимум {n}":"{x} · maximum {n}","Дитячі стільці":"High chairs","Скільки потрібно":"How many you need","Менше стільців":"Fewer chairs","Більше стільців":"More chairs",
  "Ім'я":"Name","Телефон":"Phone","Побажання (необов'язково)":"Wishes (optional)","Наприклад: біля вікна, на терасі, тихий куточок":"For example: by the window, on the terrace, a quiet corner",
@@ -382,7 +386,7 @@ function applyStatic(){
   $$("[data-i18n]").forEach(e=>{e.textContent=tr(e.dataset.i18n);});
   $$("[data-i18n-ph]").forEach(e=>{e.placeholder=tr(e.dataset.i18nPh);});
   $$("[data-i18n-aria]").forEach(e=>{e.setAttribute("aria-label",tr(e.dataset.i18nAria));});
-  const lb=$("#langBtn"); if(lb){ const o=LANGS.find(x=>x[0]!==LANG)||LANGS[0]; lb.textContent=o[1]+" "+o[2]; lb.title=o[3]; }
+  const lb=$("#langBtn"); if(lb){ const o=LANGS.find(x=>x[0]!==LANG)||LANGS[0]; lb.textContent=o[2]; lb.title=o[3]; }
 }
 // перемикання без перезавантаження; save = запам'ятати для клієнта на сервері (бот теж почне писати цією мовою)
 function setLang(l,save){
@@ -535,7 +539,7 @@ function go(name){
   S.screen=name; $$(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+name));
   $("#tabs").classList.toggle("hide",["prod","cart","track"].includes(name));
   $$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
-  renderAll(); if(name==="book") loadSlots(); if(name==="bonus"||name==="menu") loadOrders(); if(name==="track") startPoll(); else stopPoll(); const sc=document.querySelector("#s-"+name+" .scroll"); if(sc) sc.scrollTop=0;
+  renderAll(); if(name==="book"){ loadSlots(); liveRefresh(); } if(name==="bonus"||name==="menu") loadOrders(); if(name==="track") startPoll(); else stopPoll(); const sc=document.querySelector("#s-"+name+" .scroll"); if(sc) sc.scrollTop=0;
 }
 const item=id=>S.data.menu.find(m=>m.id===id);
 /* ===== 04.12: СТОП-ЛИСТ і ЧАС ОЧІКУВАННЯ з екрана баристи (bootstrap.avail/wait, далі /miniapp/live кожні 45 с) ===== */
@@ -559,10 +563,14 @@ async function liveRefresh(){
   if(!S.data||S.data===DEMO||!CONFIG.API_URL||document.hidden) return;
   try{ const r=await api("live",{}); if(!r||!r.avail) return;
     const ch=JSON.stringify([S.data.avail||null,S.data.wait||null])!==JSON.stringify([r.avail,r.wait]);
-    S.data.avail=r.avail; S.data.wait=r.wait; if(!ch) return;
+    S.data.avail=r.avail; S.data.wait=r.wait;
+    // 05.12: «Мої броні» з актуальним станом (бариста підтвердив / відхилив / запропонував іншу годину / скасував)
+    let bch=false; const bm=r.booking&&Array.isArray(r.booking.mine)?r.booking.mine:null, bc=S.data.booking;
+    if(bm&&bc&&JSON.stringify(bc.mine||[])!==JSON.stringify(bm)){ bc.mine=bm; S.bkMineSrc=bc; S.bkMine=bm.slice(); bch=true; }
+    if(!ch&&!bch) return;
     try{ localStorage.setItem("ca_boot",JSON.stringify(S.data)); }catch(e){}
     // поле вводу у фокусі (коментар, телефон, пошук) — не перемальовуємо його екран, щоб не губився фокус
-    const ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ if(S.screen!=="menu") renderMenu(); } else renderAll();
+    const ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ if(ch&&S.screen!=="menu") renderMenu(); } else renderAll();
   }catch(e){}
 }
 function startLive(){ if(liveT) return; liveT=setInterval(liveRefresh,45000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) liveRefresh(); }); }
@@ -927,23 +935,26 @@ async function loadSlots(dayArg,zoneArg){
   if(b.time&&d&&bkBusy(c,d.date,b.zone).includes(b.time)) b.time="";
   renderBook();
 }
-/* ----- «Мої броні»: лише майбутні активні броні клієнта (очікує / підтверджено), без історії ----- */
+/* ----- «Мої броні»: майбутні броні клієнта з актуальним станом (05.12: як на екрані баристи) ----- */
+// new — чекає рішення, confirmed — підтверджено, alt — бариста запропонував іншу годину (відповідь у чаті з ботом), cancelled — скасовано клієнтом, declined — відхилено, cancelled_venue — скасовано закладом
+const BK_ST={new:["Очікує підтвердження","var(--warn)"],confirmed:["Підтверджено","var(--ok)"],alt:["Запропоновано іншу годину: {t}","var(--warn)"],cancelled:["Скасовано вами","var(--mute)"],declined:["Відхилено","var(--danger)"],cancelled_venue:["Скасовано закладом","var(--danger)"]};
+const bkLive=m=>m.status==="new"||m.status==="confirmed"||m.status==="alt";
 function bkMineList(){
   const c=bkCfg();
   if(S.bkMineSrc!==c){ S.bkMineSrc=c; S.bkMine=Array.isArray(c.mine)?c.mine.slice():[]; }
   const now=Date.now(), at=m=>Date.parse(m.at||"")||Date.parse(m.date+"T"+m.time+":00")||0;
-  return (S.bkMine||[]).filter(m=>(m.status==="new"||m.status==="confirmed")&&at(m)>now).sort((a,b)=>at(a)-at(b));
+  return (S.bkMine||[]).filter(m=>BK_ST[m.status]&&at(m)>now).sort((a,b)=>at(a)-at(b));
 }
 const bkDayLabel=m=>{const x=new Date(m.date+"T12:00:00").toLocaleDateString(LOCALE(),{weekday:"short",day:"numeric",month:"long"});return x.charAt(0).toUpperCase()+x.slice(1);};
 function bkMineHtml(){
   const L=bkMineList(); let h="";
   if(S.bkNotice) h+=`<div class="card" style="padding:12px 14px;border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600">${esc(S.bkNotice)}</div>`;
   if(!L.length) return h;
-  return h+`<div><h2 style="margin:6px 0 10px">${tr("Мої броні")}</h2><div style="display:flex;flex-direction:column;gap:10px">${L.map(m=>`<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:12px">
-    <div style="flex:1;min-width:0"><b style="font-size:15px">${esc(bkDayLabel(m))} · ${esc(m.time)}</b>
+  return h+`<div><h2 style="margin:6px 0 10px">${tr("Мої броні")}</h2><div style="display:flex;flex-direction:column;gap:10px">${L.map(m=>{const st=BK_ST[m.status],on=bkLive(m);return `<div class="card" data-bkno="${esc(m.booking_no)}" data-bkst="${esc(m.status)}" style="padding:12px 14px;display:flex;align-items:center;gap:12px;${on?"":"opacity:.7"}">
+    <div style="flex:1;min-width:0"><b style="font-size:15px;${on?"":"text-decoration:line-through"}">${esc(bkDayLabel(m))} · ${esc(m.time)}</b>
       <div style="color:var(--soft);font-size:13px;margin-top:3px">${esc([m.zone,bkGuests(+m.guests||0)+(+m.kids?tr(", дитячих стільців: {n}",{n:m.kids}):"")].filter(Boolean).join(" · "))}</div>
-      <div style="font-size:12px;font-weight:700;margin-top:4px;color:${m.status==="confirmed"?"var(--ok)":"var(--warn)"}">${tr(m.status==="confirmed"?"Підтверджено":"Очікує підтвердження")}</div></div>
-    <button data-bx="${esc(m.booking_no)}" style="flex:none;min-height:40px;padding:0 14px;border-radius:var(--r-sm);border:0;background:var(--danger);color:#fff;font-weight:700;font-family:inherit;font-size:13px">${tr("Скасувати")}</button></div>`).join("")}</div></div>`;
+      <div style="font-size:12px;font-weight:700;margin-top:4px;color:${st[1]}">${esc(tr(st[0],{t:m.alt||""}))}</div>${m.status==="alt"?`<div style="color:var(--mute);font-size:12px;margin-top:2px">${tr("Відповісти можна в чаті з ботом")}</div>`:""}</div>
+    ${on?`<button data-bx="${esc(m.booking_no)}" style="flex:none;min-height:40px;padding:0 14px;border-radius:var(--r-sm);border:0;background:var(--danger);color:#fff;font-weight:700;font-family:inherit;font-size:13px">${tr("Скасувати")}</button>`:""}</div>`}).join("")}</div></div>`;
 }
 // вікно підтвердження, що виїжджає знизу (без системних alert/confirm)
 function bkSheet(no){
@@ -970,7 +981,7 @@ async function bkCancel(){
   const yes=el.querySelector('[data-bxs="yes"]'); S.bkCancelling=true; yes.disabled=true; yes.textContent=tr("Скасовуємо…");
   try{
     const r=await api("booking-cancel",{booking_no:no});
-    S.bkMine=(S.bkMine||[]).filter(x=>String(x.booking_no)!==no);
+    S.bkMine=(S.bkMine||[]).map(x=>String(x.booking_no)===no?Object.assign({},x,{status:"cancelled"}):x); // 05.12: лишається в списку як «Скасовано вами»
     S.bkNotice=tr(r&&r.already?"Бронь уже скасовано.":"Бронь скасовано. Адміністратор отримав повідомлення");
     if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.notificationOccurred("success");}catch(e){}}
     bkSheetClose(); renderBook();
@@ -989,7 +1000,9 @@ function renderBook(){
   if(b.done){
     $("#bkProg").innerHTML="";
     // екран успіху: кнопка «Нова бронь», під нею «Мої броні»
-    body.innerHTML=`<div class="card" style="padding:28px 18px;text-align:center;margin-top:12px"><div style="font-size:56px;line-height:1">✅</div><h2 style="margin:12px 0 6px">${tr("Бронь надіслано")}</h2><div style="color:var(--soft)">${esc(b.done)}</div><div style="color:var(--mute);margin-top:12px">${esc(tr("Адміністратор підтвердить бронь. {x}",{x:bkRemind(c)}))}</div></div>
+    // 05.12: одразу видно, чи бронь підтвердилась сама (вільна година, компанія в межах ліміту), чи чекає рішення баристи; стан оновлюється разом з «Моїми бронями»
+    const dm=(S.bkMine||[]).find(x=>String(x.booking_no)===String(b.doneNo)), ok=(dm?dm.status:b.doneState)==="confirmed";
+    body.innerHTML=`<div class="card" data-bkdone="${ok?"confirmed":"new"}" style="padding:28px 18px;text-align:center;margin-top:12px"><div style="font-size:56px;line-height:1">${ok?"✅":"⏳"}</div><h2 style="margin:12px 0 6px">${tr(ok?"Підтверджено ✓":"Заявку отримано")}</h2><div style="color:var(--soft)">${esc(b.done)}</div><div style="color:var(--mute);margin-top:12px">${esc(ok?tr("Чекаємо на вас! {x}",{x:bkRemind(c)}):tr("Ми підтвердимо найближчим часом. Відповідь прийде в Telegram."))}</div></div>
     <button class="btn center" data-bk="again">${tr("Нова бронь")}</button>${bkMineHtml()}`;
     bkDock(); return;
   }
@@ -1004,11 +1017,11 @@ function renderBook(){
     h+=`<div><div class="cap" style="margin-bottom:8px">${tr("День")}</div><div class="row">${open.map(x=>`<button class="pill ${b.day===x.day?"on":""}" data-bd="${x.day}" style="width:72px;min-height:64px;padding:0;border-radius:var(--r)"><div style="font-size:11px;opacity:.75">${x.day===0?tr("Сьогодні"):x.day===1?tr("Завтра"):esc(tr(x.wd))}</div><div style="font-size:18px">${x.dom}</div></button>`).join("")}</div></div>`;
     if(b.zone){
       const busy=bkBusy(c,d.date,b.zone), free=dTimes.filter(x=>!busy.includes(x));
-      h+=`<div><div class="cap" style="margin-bottom:8px">${tr("Вільний час")}</div><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px">${dTimes.map(tm=>{const x=busy.includes(tm);return `<button class="pill slot ${b.time===tm&&!x?"on":""}" data-bt="${tm}" style="padding:0;border-radius:var(--r-sm);${x?"opacity:.45":""}" ${x?"disabled":""}>${tm}</button>`}).join("")}</div>${free.length?"":`<div class="card" style="padding:12px 14px;margin-top:10px;color:var(--soft)">${tr("Вільних столиків немає. Оберіть інший день.")}</div>`}</div>`;
+      h+=`<div><div class="cap" style="margin-bottom:8px">${tr("Вільний час")}</div><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px">${dTimes.map(tm=>{const x=busy.includes(tm);return `<button class="pill slot ${b.time===tm&&!x?"on":""}" data-bt="${tm}" style="padding:0;border-radius:var(--r-sm);${x?"opacity:.45":""}" ${x?`disabled aria-label="${tm} — ${tr("зайнято")}"`:""}>${x?`<span style="display:block;line-height:1.15">${tm}</span><span style="display:block;line-height:1"><span style="display:inline-block;font-size:10px;font-weight:600">${tr("зайнято")}</span></span>`:tm}</button>`}).join("")}</div>${free.length?"":`<div class="card" style="padding:12px 14px;margin-top:10px;color:var(--soft)">${tr("Вільних столиків немає. Оберіть інший день.")}</div>`}</div>`;
     }
   }
   if(b.step===2){
-    h+=`<div class="card" style="padding:22px 14px;text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:24px"><button class="sq" data-bk="g-" style="width:64px;height:64px;font-size:30px;${b.guests<=1?"opacity:.4":""}" ${b.guests<=1?"disabled":""} aria-label="${tr("Менше гостей")}">−</button><b style="font-size:44px;min-width:64px">${b.guests}</b><button class="sq acc" data-bk="g+" style="width:64px;height:64px;font-size:30px;${b.guests>=c.maxGuests?"opacity:.4":""}" ${b.guests>=c.maxGuests?"disabled":""} aria-label="${tr("Більше гостей")}">+</button></div><div style="font-size:28px;margin-top:16px;line-height:1.5;letter-spacing:4px" aria-hidden="true">${"☕".repeat(b.guests)}</div><div style="color:var(--mute);font-size:12px;margin-top:6px">${esc(tr("{x} · максимум {n}",{x:bkGuests(b.guests),n:c.maxGuests}))}</div></div>`;
+    h+=`<div class="card" style="padding:22px 14px;text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:24px"><button class="sq" data-bk="g-" style="width:64px;height:64px;font-size:30px;${b.guests<=1?"opacity:.4":""}" ${b.guests<=1?"disabled":""} aria-label="${tr("Менше гостей")}">−</button><b style="font-size:44px;min-width:64px">${b.guests}</b><button class="sq acc" data-bk="g+" style="width:64px;height:64px;font-size:30px;${b.guests>=c.maxGuests?"opacity:.4":""}" ${b.guests>=c.maxGuests?"disabled":""} aria-label="${tr("Більше гостей")}">+</button></div><div style="font-size:28px;margin-top:16px;line-height:1.5;letter-spacing:4px" aria-hidden="true">${"☕".repeat(b.guests)}</div><div style="color:var(--mute);font-size:12px;margin-top:6px">${esc(tr("{x} · максимум {n}",{x:bkGuests(b.guests),n:c.maxGuests}))}</div>${c.auto!==undefined&&c.autoMax&&b.guests>c.autoMax?`<div data-bkbig style="color:var(--warn);font-size:12px;font-weight:600;margin-top:8px">${esc(tr("Для компанії понад {n} гостей бронь підтверджує бариста.",{n:c.autoMax}))}</div>`:""}</div>`;
     if(c.kidsChairs) h+=`<div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between"><div><b>${tr("Дитячі стільці")}</b><div style="color:var(--mute);font-size:12px">${tr("Скільки потрібно")}</div></div><div style="display:flex;align-items:center;gap:6px"><button class="sq" data-bk="k-" style="${b.kids<=0?"opacity:.4":""}" ${b.kids<=0?"disabled":""} aria-label="${tr("Менше стільців")}">−</button><b style="min-width:24px;text-align:center;font-size:16px">${b.kids}</b><button class="sq" data-bk="k+" style="${b.kids>=b.guests?"opacity:.4":""}" ${b.kids>=b.guests?"disabled":""} aria-label="${tr("Більше стільців")}">+</button></div></div>`;
   }
   if(b.step===3){
@@ -1018,7 +1031,7 @@ function renderBook(){
   }
   if(b.step===4){
     const rows=[[tr("Коли"),bkWhen(c,b)],[tr("Гості"),bkGuests(b.guests)+(c.kidsChairs&&b.kids?tr(", дитячих стільців: {n}",{n:b.kids}):"")],[tr("Ім'я"),b.name.trim()],[tr("Телефон"),b.phone.trim()],[tr("Побажання"),b.note.trim()||"—"]];
-    h+=`<div class="card" style="padding:6px 14px">${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">${r[0]}</span><b style="text-align:right">${esc(r[1])}</b></div>`).join("")}</div><div style="color:var(--mute);font-size:12px">${esc(tr("Адміністратор підтвердить бронь. {x}",{x:bkRemind(c)}))}</div>`;
+    h+=`<div class="card" style="padding:6px 14px">${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">${r[0]}</span><b style="text-align:right">${esc(r[1])}</b></div>`).join("")}</div><div style="color:var(--mute);font-size:12px">${esc(c.auto===undefined?tr("Адміністратор підтвердить бронь. {x}",{x:bkRemind(c)}):c.auto&&b.guests<=(c.autoMax||c.maxGuests)?tr("Якщо час вільний, бронь підтвердиться одразу. {x}",{x:bkRemind(c)}):tr("Бронь підтвердить бариста, відповідь прийде в Telegram. {x}",{x:bkRemind(c)}))}</div>`;
   }
   // перший крок: форма → «Далі» → під кнопкою «Мої броні» (на кроках 2–4 блоку немає)
   if(b.step===1){ const ok=bkValid(1,c); h+=`<button class="btn center" data-bk="next" ${ok?"":"disabled"} style="${ok?"":"opacity:.45"}">${tr("Далі")}</button>${bkMineHtml()}`; }
@@ -1052,9 +1065,10 @@ async function bkAction(a){
       const r=await api("booking",{zone:"",day:b.day,time:b.time,guests:b.guests,kids:c.kidsChairs?b.kids:0,name:b.name.trim(),phone:b.phone.trim(),note:b.note.trim()});
       const no=r&&r.booking&&r.booking.number;
       b.done=(no?"№"+no+" · ":"")+bkWhen(c,b)+" · "+bkGuests(b.guests);
+      b.doneNo=no?String(no):""; b.doneState=r.booking&&r.booking.state==="confirmed"?"confirmed":"new"; // 05.12: автопідтвердження спрацювало чи ні
       // щойно створена бронь одразу з'являється в «Моїх бронях»
       bkMineList();
-      if(no&&!(S.bkMine||[]).some(x=>String(x.booking_no)===String(no))){ const d=bkDay(c,b.day); S.bkMine.push({id:+no||no,booking_no:String(no),date:d?d.date:"",day:b.day,time:b.time,zone:"",guests:b.guests,kids:c.kidsChairs?b.kids:0,status:"new",at:(r.booking&&r.booking.at)||""}); }
+      if(no&&!(S.bkMine||[]).some(x=>String(x.booking_no)===String(no))){ const d=bkDay(c,b.day); S.bkMine.push({id:+no||no,booking_no:String(no),date:d?d.date:"",day:b.day,time:b.time,zone:"",guests:b.guests,kids:c.kidsChairs?b.kids:0,status:b.doneState,at:(r.booking&&r.booking.at)||""}); }
       S.bkNotice="";
       c.phone=b.phone.trim(); c.name=b.name.trim();
       if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.notificationOccurred("success");}catch(e){}}
@@ -1199,8 +1213,8 @@ function renderInfo(){
   ${tel.replace(/\D/g,"").length>=7?`<a class="btn center" href="tel:${esc(tel)}" style="text-decoration:none">${esc(tr("Подзвонити · {x}",{x:demo(v("phone"))}))}</a>`:""}
   ${ig?`<button class="btn center ghost" data-link="${esc(ig)}">Instagram</button>`:""}
   ${map?`<button class="btn center ghost" data-link="${esc(map)}">${tr("Показати на карті")}</button>`:""}
-  <div class="card" style="padding:14px"><div style="color:var(--mute);font-size:12px;margin-bottom:8px">${isEn()?"Language · Мова":"Мова · Language"}</div><div style="display:flex;gap:8px">${LANGS.map(x=>`<button class="pill ${LANG===x[0]?"on":""}" data-lang="${x[0]}" style="flex:1" aria-pressed="${LANG===x[0]}">${x[1]} ${x[3]}</button>`).join("")}</div></div>
   <button class="btn center ghost" id="askAdmin">${tr("Написати адміністратору")}</button>
+  <div class="card" style="padding:14px"><div style="color:var(--mute);font-size:12px;margin-bottom:8px">${isEn()?"Language · Мова":"Мова · Language"}</div><div style="display:flex;gap:8px">${LANGS.map(x=>`<button class="pill ${LANG===x[0]?"on":""}" data-lang="${x[0]}" style="flex:1" aria-pressed="${LANG===x[0]}"><span class="ltag">${x[2]}</span>${x[3]}</button>`).join("")}</div></div>
   <div style="color:var(--mute);font-size:11px;text-align:center;opacity:.7">${tr("версія {v}",{v:APP_VER})}</div>`;
   $$("#infoBody [data-link]").forEach(b=>b.onclick=()=>{ const u=b.dataset.link; if(tg&&tg.openLink) tg.openLink(u); else window.open(u,"_blank","noopener"); });
   $("#askAdmin").onclick=()=>{
