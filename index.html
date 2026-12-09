@@ -65,6 +65,72 @@ input,textarea,select{font-size:16px!important}
 .cline{cursor:pointer;margin:0 -12px;padding:10px 12px!important;transition:background .15s}
 .cline.press,.cline:active{background:var(--pic)}
 .slot[disabled]{color:var(--mute);text-decoration:line-through;background:var(--tab)}
+/* ===== 09.12 ОНЛАЙН-ОПЛАТА: перемикач у кошику + екран оплати ===== */
+.paysel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.paysel .pill{min-height:48px;font-size:14px}
+.payhint{color:var(--soft);font-size:12.5px;margin-top:8px}
+#s-pay{background:var(--bg)}
+#s-pay .scroll{padding-bottom:40px}
+.pp-top{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px}
+.pp-sec{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--ok)}
+.pp-sec svg{width:16px;height:16px}
+.pp-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--soft);font-size:18px}
+.pp-head{text-align:center;padding:6px 4px 4px}
+.pp-shop{font-weight:600;color:var(--soft);font-size:13.5px}
+.pp-no{color:var(--mute);font-size:12.5px;margin-top:2px}
+.pp-amt{font-family:var(--hf),sans-serif;font-weight:700;font-size:38px;letter-spacing:-.01em;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.pp-timer{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums}
+.pp-timer.low{color:var(--warn);border-color:var(--warn)}
+.pp-demo{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-sm);background:#3A2E12;border:1px solid #8A6A1F;color:#F3D58A;font-size:12.5px;line-height:1.4}
+.pp-wallet{display:flex;flex-direction:column;gap:10px}
+.pp-wbtn{width:100%;min-height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px;font-weight:600;border:0;-webkit-font-smoothing:antialiased}
+.pp-wbtn svg{display:block}
+.pp-apple{background:#000;color:#fff;border:1px solid #3a3a3a}
+.pp-google{background:#fff;color:#3c4043;border:1px solid #dadce0}
+.pp-or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12.5px}
+.pp-or:before,.pp-or:after{content:"";flex:1;height:1px;background:var(--line)}
+.pp-form{display:flex;flex-direction:column;gap:12px;padding:14px}
+.pp-f label{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.pp-in{position:relative}
+.pp-in input{width:100%;min-height:52px;padding:0 14px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);outline:0;color:var(--text);font-family:inherit;font-size:17px!important;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.pp-in input:focus{border-color:var(--acc)}
+.pp-in input.bad{border-color:var(--bad)}
+.pp-in.num input{padding-right:62px}
+.pp-brand{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:28px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pp-brand svg{width:44px;height:28px}
+.pp-brand svg[role]{background:#fff;border-radius:5px;padding:4px 5px;box-sizing:border-box}
+.pp-cvv input{-webkit-text-security:disc;padding-right:50px}
+.pp-q{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
+.pp-q span{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--soft);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.pp-tip{margin-top:6px;font-size:12px;color:var(--soft);display:flex;gap:8px;align-items:center}
+.pp-tip svg{flex:none}
+.pp-err{color:var(--bad);font-size:12px;margin-top:5px;min-height:0}
+.pp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pp-pay{justify-content:center!important;gap:8px}
+.pp-cancel{background:none;border:0;color:var(--mute);font-weight:600;font-size:14px;min-height:44px;width:100%}
+.pp-logos{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.pp-logos svg{height:24px;width:auto;display:block}
+.pp-logos .lg{background:#fff;border-radius:5px;padding:3px 6px;display:flex;align-items:center;height:30px}
+.pp-note{text-align:center;color:var(--mute);font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+.pp-test{font-size:11.5px;color:var(--mute);line-height:1.55;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--r-sm)}
+.pp-test b{color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+.pp-test button{background:none;border:0;padding:0;color:var(--acc2);font:inherit;font-weight:600;text-decoration:underline;min-height:24px}
+.pp-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px}
+.pp-ic{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pp-ic.ok{background:var(--okbg);color:var(--ok)}
+.pp-ic.bad{background:#3A201C;color:var(--bad)}
+.pp-ic.warn{background:#3A2E12;color:var(--warn)}
+.pp-ic svg{width:36px;height:36px}
+.pp-state h2{font-family:var(--hf),sans-serif;font-size:20px;margin:6px 0 0}
+.pp-state p{margin:0;color:var(--soft);line-height:1.45}
+.pp-spin{width:56px;height:56px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:ppspin .9s linear infinite}
+@keyframes ppspin{to{transform:rotate(360deg)}}
+.pp-over{position:absolute;inset:0;background:rgba(10,7,5,.72);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:8}
+.pp-over .card{padding:26px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;font-weight:600}
+.paytag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;vertical-align:1px}
+.paytag.on{background:var(--okbg);color:var(--ok)}
+.paytag.cash{background:var(--tab);color:var(--soft);border:1px solid var(--line)}
+@media (max-width:360px){.pp-amt{font-size:33px}.pp-two{gap:8px}.pp-logos{gap:6px}.pp-logos svg{height:20px}}
 </style>
 <script>
 /* ===== ВИГЛЯД (appearance з сайту адміна) =====
@@ -144,6 +210,12 @@ function applyAppearance(a,save){
  <div class="dock low"><button class="btn" id="orderBtn"><span>Оформити замовлення</span><span id="orderSum"></span></button></div>
 </section>
 
+<!-- ОПЛАТА (09.12): імітація сторінки банку для демо-провайдера / перехід на сторінку банку для справжнього -->
+<section class="screen" id="s-pay">
+ <div class="pp-top"><div class="pp-sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg><span data-i18n="Захищена оплата">Захищена оплата</span></div><button class="pp-x" data-pp="cancel" aria-label="Скасувати оплату" data-i18n-aria="Скасувати оплату">✕</button></div>
+ <div class="scroll" id="payBody"></div>
+</section>
+
 <!-- ТРЕКЕР -->
 <section class="screen" id="s-track">
  <div class="top"><div><div class="cap" data-i18n="Замовлення">Замовлення</div><h1 id="ordNum">—</h1></div></div>
@@ -185,7 +257,7 @@ const CONFIG = {
   API_URL: "https://exponent-energize-donated.ngrok-free.dev/webhook/miniapp",   // порожньо = демо-режим
   SHOP_NAME: "Coffee AI"
 };
-const APP_VER="2026-12-05b"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
+const APP_VER="2026-12-09a"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
 // тема більше не вшита: кольори, шрифт, заокруглення й вигляд меню приходять з сайту адміна (bootstrap → appearance), див. applyAppearance у <head>
 
 /* ===== ДЕМО-ДАНІ (у бойовому режимі приходять з API) ===== */
@@ -528,7 +600,7 @@ async function load(){
   }
   // телефон для баристи: збережений на пристрої → телефон з останньої броні
   try{ S.phone=localStorage.getItem("ca_phone")||""; }catch(e){} if(!S.phone&&S.data&&S.data.booking&&S.data.booking.phone) S.phone=String(S.data.booking.phone);
-  pruneCart(); renderAll(); loadOrders(); startLive();
+  pruneCart(); renderAll(); loadOrders(); startLive(); payResume();
   const tb=new URLSearchParams(location.search).get("tab"); if(["menu","book","bonus","info"].includes(tb)) go(tb);
 }
 
@@ -537,9 +609,9 @@ function toast(m,ms){const t=$("#toast");t.textContent=m;t.style.display="block"
 function go(name){
   if(name!=="prod"){ S.edit=null; S.editFrom=null; } // вихід з картки без «Зберегти» нічого не змінює
   S.screen=name; $$(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+name));
-  $("#tabs").classList.toggle("hide",["prod","cart","track"].includes(name));
+  $("#tabs").classList.toggle("hide",["prod","cart","track","pay"].includes(name));
   $$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
-  renderAll(); if(name==="book"){ loadSlots(); liveRefresh(); } if(name==="bonus"||name==="menu") loadOrders(); if(name==="track") startPoll(); else stopPoll(); const sc=document.querySelector("#s-"+name+" .scroll"); if(sc) sc.scrollTop=0;
+  renderAll(); if(name==="book"){ loadSlots(); liveRefresh(); } if(name==="bonus"||name==="menu") loadOrders(); if(name==="track") startPoll(); else stopPoll(); if(name==="pay") renderPay(); else { payStopTimers(); const pa=$("#ppAsk"); if(pa) pa.remove(); const po=$("#ppOver"); if(po) po.remove(); } const sc=document.querySelector("#s-"+name+" .scroll"); if(sc) sc.scrollTop=0;
 }
 const item=id=>S.data.menu.find(m=>m.id===id);
 /* ===== 04.12: СТОП-ЛИСТ і ЧАС ОЧІКУВАННЯ з екрана баристи (bootstrap.avail/wait, далі /miniapp/live кожні 45 с) ===== */
@@ -817,6 +889,10 @@ function renderCart(){
   <input type="text" id="comment" maxlength="300" placeholder="${tr("Коментар до замовлення")}" value="${esc(S.comment)}" aria-label="${tr("Коментар")}">
   <input type="tel" id="ordPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="${tr("Телефон для баристи (необов'язково)")}" value="${esc(S.phone)}" aria-label="${tr("Телефон")}">
   <div class="card sum" style="padding:12px 14px"><div><span>${tr("Сума")}</span><span>${money(t.sum)}</span></div>${t.giftAmt?`<div><span>${tr("Подарунок")}</span><span>−${money(t.giftAmt)}</span></div>`:""}<div class="t"><span>${tr("До сплати")}</span><span>${money(t.pay)}</span></div><div style="color:var(--mute);font-size:12px;padding-top:8px">${tr("Підсумок орієнтовний: точну суму покаже оформлене замовлення.")}</div></div>`;
+  // 09.12 онлайн-оплата: секція над кнопкою (лише коли сервер її ввімкнув і є що платити; подарунок покрив усе → як раніше)
+  const pc=payCfg(), showPay=!!pc&&t.pay>0;
+  if(showPay){ const ps=document.createElement("div"); ps.id="paySec"; ps.innerHTML=`<div class="cap" style="margin-bottom:8px">${tr("Оплата")}</div><div class="paysel"><button class="pill ${S.payM!=="cash"?"on":""}" data-paym="online">${tr("💳 Онлайн")}</button><button class="pill ${S.payM==="cash"?"on":""}" data-paym="cash">${tr("💵 На місці")}</button></div><div class="payhint">${tr(S.payM!=="cash"?"Картка, Apple Pay або Google Pay. На касі платити не треба":"Заплатите, коли заберете")}</div>`; $("#cartBody").appendChild(ps); }
+  if(showPay&&S.payM!=="cash"&&!blocked&&(ss.open||pre)) $("#orderBtn span:first-child").textContent=tr("Оплатити");
   $("#orderSum").textContent=money(t.pay);
 }
 async function placeOrder(){
@@ -826,14 +902,24 @@ async function placeOrder(){
   // «На певний час»: вибраний час має бути серед доступних саме зараз (час минає, поки кошик відкритий)
   const _days=slotDays(_s), _timed=S.pickMode==="time"||!!_pre;
   if(_timed&&!_days.some(d=>d.date===S.pickDay&&d.slots.includes(S.pickup))){ renderCart(); toast(tr("Оберіть час самовивозу"),4000); return; }
-  if(S.busy) return; S.busy=true; const ob=$("#orderBtn"); ob.disabled=true; ob.querySelector("span:first-child").textContent=tr("Надсилаємо…");
+  if(S.busy) return;
   const t=totals(), L=lines();
   const _pick=_timed?S.pickup:"Якнайшвидше";
-  let order={number:"COFFEE-"+new Date().toISOString().slice(8,10)+new Date().toISOString().slice(5,7)+"-DEMO",status:"cooking",pickup:_pick,wait:WAITM(),at:_timed?S.pickup:"",total:t.pay,items:L.map(l=>({name:l.m.name,qty:l.q,price:l.price}))};
   const giftId=t.gift&&t.giftAmt>0?t.gift.id:null;
-  if(_timed&&S.pickDay!==kyivNow().date){ order.pre={date:S.pickDay,time:S.pickup}; }
   const _phone=String(S.phone||"").trim();
-  try{ const r=await api("order",Object.assign({items:L.map(l=>({id:l.m.id,qty:l.q,key:l.k})),pickup:_pick,comment:S.comment,here:!!S.here},_phone?{phone:_phone}:{},_timed?{pickupDate:S.pickDay}:{},giftId!=null?{giftId}:{})); if(r&&r.order) order=r.order; }
+  const body=Object.assign({items:L.map(l=>({id:l.m.id,qty:l.q,key:l.k})),pickup:_pick,comment:S.comment,here:!!S.here},_phone?{phone:_phone}:{},_timed?{pickupDate:S.pickDay}:{},giftId!=null?{giftId}:{});
+  // 09.12: онлайн-оплата → спершу екран оплати; замовлення створить сервер, коли гроші прийдуть
+  if(payOnline(t)&&CONFIG.API_URL){ try{ if(_phone) localStorage.setItem("ca_phone",_phone); }catch(e){} return startPay(body,t); }
+  return placeOrderNow(body);
+}
+async function placeOrderNow(body){
+  const _s=shopState(), _pre=!_s.open&&_s.pre?_s.pre:null, _timed=!!body.pickupDate, _phone=String(body.phone||"");
+  S.busy=true; const ob=$("#orderBtn"); ob.disabled=true; ob.querySelector("span:first-child").textContent=tr("Надсилаємо…");
+  const t=totals(), L=lines();
+  let order={number:"COFFEE-"+new Date().toISOString().slice(8,10)+new Date().toISOString().slice(5,7)+"-DEMO",status:"cooking",pickup:body.pickup,wait:WAITM(),at:_timed?body.pickup:"",total:t.pay,items:L.map(l=>({name:l.m.name,qty:l.q,price:l.price}))};
+  const giftId=body.giftId!=null?body.giftId:null;
+  if(_timed&&body.pickupDate!==kyivNow().date){ order.pre={date:body.pickupDate,time:body.pickup}; }
+  try{ const r=await api("order",body); if(r&&r.order) order=r.order; }
   catch(e){ S.busy=false; ob.disabled=false; ob.querySelector("span:first-child").textContent=tr(_pre?"Передзамовити":"Оформити замовлення"); const em=errMsg(e,"Немає зв'язку із закладом. Спробуйте ще раз."); S.err=em; toast(em,9000);
     if(e.status===409&&giftId!=null){ S.gift=null; refreshBoot(); } if(e.status===409) liveRefresh(); renderCart(); return; }
   try{ if(_phone) localStorage.setItem("ca_phone",_phone); }catch(e){}
@@ -847,21 +933,27 @@ async function placeOrder(){
 function renderTrack(){
   const o=S.last; if(!o) return; $("#ordNum").textContent=o.number;
   const st=o.state||"new";
-  const H=({new:["Чекаємо підтвердження закладу","Зазвичай це кілька хвилин"],accepted:["Готуємо ваше замовлення","Бариста вже працює над напоями"],ready:["Замовлення готове!","Можна забирати"],cancelled:["Замовлення скасовано","Бонуси й купон повернуто, якщо їх використовували"]}[st]||["Замовлення",""]).map(x=>x&&tr(x));
+  let H=({new:["Чекаємо підтвердження закладу","Зазвичай це кілька хвилин"],accepted:["Готуємо ваше замовлення","Бариста вже працює над напоями"],ready:["Замовлення готове!","Можна забирати"],cancelled:["Замовлення скасовано","Бонуси й купон повернуто, якщо їх використовували"]}[st]||["Замовлення",""]).map(x=>x&&tr(x));
+  const pa=paidAmt(o); // 09.12: оплачене онлайн замовлення
+  if(pa>0&&(st==="new"||st==="accepted")) H=[tr("Оплачено {x} ✓",{x:money(pa)}),o.at?tr("Замовлення прийнято, будемо готові о {t}",{t:o.at}):tr("Замовлення прийнято, ~{n} хв",{n:o.wait||WAITM()})];
+  if(pa>0&&st==="cancelled") H=[H[0],tr("Гроші за онлайн-оплату повернуться на картку")];
   const step=(done,cur,title,sub)=>`<div style="display:flex;gap:14px;padding:8px 0"><div style="width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;${done?"background:var(--acc);color:var(--on)":"border:2px solid "+(cur?"var(--acc)":"var(--line)")}">${done?"✓":(cur?'<i style="width:10px;height:10px;border-radius:50%;background:var(--acc)"></i>':"")}</div><div><b style="${!done&&!cur?"color:var(--mute)":""}">${title}</b>${sub?`<div style="color:var(--mute);font-size:12px">${sub}</div>`:""}</div></div>`;
-  const steps=st==="cancelled"
+  const steps=pa>0&&st!=="cancelled"
+    ? step(true,false,tr("Оплачено"),money(pa))+step(st==="ready",st!=="ready",tr("Готуємо"),st!=="ready"?tr("Бариста вже працює над напоями"):"")+step(st==="ready",false,tr("Готово, можна забирати"),"")
+    : st==="cancelled"
     ? step(true,false,tr("Замовлення надіслано"),"")+step(false,false,tr("Скасовано закладом"),"")
     : step(true,false,tr("Замовлення надіслано"),"")
      +step(st==="accepted"||st==="ready",st==="new",tr("Заклад прийняв"),st==="new"?tr("Очікуємо підтвердження"):"")
      +step(st==="ready",st==="accepted",tr("Готується"),st==="accepted"?tr("Бариста вже працює над напоями"):"")
      +step(st==="ready",false,tr("Готово до видачі"),"");
   $("#trackBody").innerHTML=`<div class="card" style="padding:20px;text-align:center;background:linear-gradient(135deg,var(--hero),var(--card))"><div style="font-family:var(--hf),sans-serif;font-weight:700;font-size:20px">${H[0]}</div><div style="color:var(--soft);margin-top:6px">${H[1]}</div>${o.pickup?`<div style="color:var(--soft);margin-top:6px">${esc(tr("Забрати: {x}",{x:tr(o.pickup)}))}</div>`:""}${(()=>{ // 04.12: ~N хв (wait_minutes баристи) або «будемо готові о 16:30»
-    if(st==="ready"||st==="cancelled") return ""; let x="";
+    if(st==="ready"||st==="cancelled"||pa>0) return ""; let x="";
     if(o.at) x=o.pre&&o.pre.date&&o.pre.date!==kyivNow().date?tr("Будемо готові {d} о {t}",{d:dayWord(o.pre.date),t:o.at}):tr("Будемо готові о {t}",{t:o.at});
     else if(o.wait) x=tr("Орієнтовно ~{n} хв",{n:o.wait});
     return x?`<div style="color:var(--acc2);margin-top:6px;font-weight:700">⏱ ${esc(x)}</div>`:""; })()}</div>
   <div class="card" style="padding:12px 14px">${steps}</div>
-  <div class="card sum" style="padding:12px 14px">${o.items.map(i=>`<div><span>${esc(trItem(i.name))}</span><span>${tr("{n} шт.",{n:i.qty})}</span></div>`).join("")}<div class="t"><span>${tr("До сплати")}</span><span>${money(o.total)}</span></div></div>
+  <div class="card sum" style="padding:12px 14px">${o.items.map(i=>`<div><span>${esc(trItem(i.name))}</span><span>${tr("{n} шт.",{n:i.qty})}</span></div>`).join("")}<div class="t"><span>${pa>0?"💳 "+tr("Оплачено онлайн"):tr("До сплати")}</span><span>${money(pa>0?pa:o.total)}</span></div></div>
+  ${pa>0&&o.order_ok===false?`<div class="card" style="padding:12px 14px;color:var(--soft)">${tr("Оплату отримано, замовлення оформлюється. Ми напишемо в Telegram.")}</div>`:""}
   ${st==="ready"?`<div class="card" style="border-color:var(--acc);padding:12px 14px;color:var(--acc2);font-weight:600">${tr("Бонуси за це замовлення вже нараховані.")}</div>`:""}`;
 }
 /* ===== Живий статус замовлення ===== */
@@ -1127,7 +1219,7 @@ function renderBonus(){
     :`<div class="card" style="padding:14px"><b>${tr("🎂 Отримайте подарунок на день народження")}</b><div style="color:var(--soft);font-size:12.5px;margin-top:4px">${tr("Вкажіть дату, і за {d} до свята ми подаруємо «{x}». Змінити дату потім не можна.",{d:daysW(bd.daysBefore),x:esc(bdName(bd))})}</div><div style="display:flex;gap:8px;margin-top:10px"><input type="date" id="bdIn" max="${new Date().toISOString().slice(0,10)}" value="${esc(S.bdIn||"")}" aria-label="${tr("Дата народження")}" style="flex:1;min-width:0;min-height:44px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);color:var(--text);font:inherit;color-scheme:inherit"><button class="pill on" data-ly="bd-save" ${S.bdBusy?"disabled":""}>${tr("Зберегти")}</button></div></div>`}</div>`:""}
   ${hist.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Історія балів")}</div><div class="card" style="padding:4px 14px">${hist.map((h,i)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;${i<hist.length-1?"border-bottom:1px solid var(--line)":""}"><span style="color:var(--soft)">${esc(isEn()&&h.text_en?h.text_en:histT(h.text))}</span><b style="color:${h.points>0?"var(--ok)":"var(--bad)"};white-space:nowrap">${h.points>0?"+":"−"}${Math.abs(h.points)}</b></div>`).join("")}</div></div>`:""}
   <details class="card" style="padding:12px 14px"><summary style="cursor:pointer;font-weight:600">${tr("Як це працює")}</summary><ul style="padding-left:18px;margin:8px 0 0;color:var(--soft);font-size:13px">${how.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ul></details>
-  ${ord.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Мої замовлення")}</div><div style="display:flex;flex-direction:column;gap:10px">${ord.slice(0,3).map((o,i)=>`<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:13px">${esc(o.number)}</b><span style="color:var(--mute);font-size:12px">${esc(o.date||"")}</span></div><div style="color:var(--soft);margin:6px 0">${o.items.map(it=>esc(trItem(it.name))+(it.qty>1?" × "+it.qty:"")).join(", ")}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="color:var(--mute);font-size:12px">${esc(stLabel(o))} · ${money(o.total)}</span><button class="pill on" data-repeat="${i}">${tr("Повторити")}</button></div></div>`).join("")}</div></div>`:""}`;
+  ${ord.length?`<div><div class="cap" style="margin-bottom:8px">${tr("Мої замовлення")}</div><div style="display:flex;flex-direction:column;gap:10px">${ord.slice(0,3).map((o,i)=>`<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:13px">${esc(o.number)}</b><span style="color:var(--mute);font-size:12px">${esc(o.date||"")}</span></div><div style="color:var(--soft);margin:6px 0">${o.items.map(it=>esc(trItem(it.name))+(it.qty>1?" × "+it.qty:"")).join(", ")}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="color:var(--mute);font-size:12px">${esc(stLabel(o))} · ${money(o.total)} ${o.pay==="online"?`<span class="paytag on">💳 ${tr("Оплачено онлайн")}${o.refunded?" · "+tr("оплату повернено"):""}</span>`:payCfg()?`<span class="paytag cash">${tr("💵 На місці")}</span>`:""}</span><button class="pill on" data-repeat="${i}">${tr("Повторити")}</button></div></div>`).join("")}</div></div>`:""}`;
 }
 // ---- вікно знизу (код на касі, обмін, вибір і підтвердження подарунка) ----
 function lySheet(html,label){
@@ -1221,6 +1313,238 @@ function renderInfo(){
     if(adm){ if(tg&&tg.openTelegramLink) tg.openTelegramLink(adm); else window.open(adm,"_blank","noopener"); return; }
     if(tg&&tg.close){ toast(tr("Напишіть боту в чаті")); setTimeout(()=>tg.close(),900);} else toast(tr("Відкрийте міні-апп у Telegram"));
   };
+}
+
+/* ===== 09.12 ОНЛАЙН-ОПЛАТА =====
+   bootstrap.pay {enabled, provider demo|plata|liqpay, demo}: вимкнено або старий сервер → кошик як раніше (оплата на місці).
+   Онлайн: POST /miniapp/pay/create (сума рахується на сервері з меню) → екран оплати. Демо: форма картки перевіряється ТУТ (Луна, термін, CVV),
+   на сервер іде лише результат: перші 6 і останні 4 цифри (тестові правила) — номер картки нікуди не надсилається й не зберігається.
+   Справжній банк (plata / LiqPay): кнопка відкриває сторінку банку (Telegram openLink), статус — POST /miniapp/pay/status кожні 2 с. */
+const PAY_LS="ca_pay", PAYM_LS="ca_paym";
+const payCfg=()=>{const p=S.data&&S.data.pay; return p&&p.enabled===true?p:null;};
+S.payM=(()=>{try{return localStorage.getItem(PAYM_LS)==="cash"?"cash":"online";}catch(e){return "online";}})();
+const payOnline=t=>!!payCfg()&&S.payM==="online"&&(t?t.pay:totals().pay)>0;
+const moneyF=n=>(Math.round(Number(n||0)*100)/100).toFixed(2).replace(".",",")+" ₴";
+const paidAmt=o=>!o?0:(o.paid&&typeof o.paid==="object")?Number(o.paid.amount)||0:Number(o.paid)||0;
+const haptic=k=>{ if(tg&&tg.HapticFeedback){ try{ tg.HapticFeedback.notificationOccurred(k); }catch(e){} } };
+const platform=()=>{ const p=(tg&&tg.platform)||""; if(/ios|macos/i.test(p)) return "apple"; if(/android/i.test(p)) return "google"; const u=navigator.userAgent||""; if(/iPhone|iPad|iPod|Macintosh/.test(u)) return "apple"; if(/Android/.test(u)) return "google"; return ""; };
+Object.assign(I18N.en,{
+ "Оплата":"Payment","💳 Онлайн":"💳 Online","На місці":"Here","💵 На місці":"💵 At pickup","Картка, Apple Pay або Google Pay. На касі платити не треба":"Card, Apple Pay or Google Pay. Nothing to pay at the counter",
+ "Заплатите, коли заберете":"You pay when you pick it up","Оплатити":"Pay","Готуємо оплату…":"Preparing the payment…","Захищена оплата":"Secure payment","Замовлення № {n}":"Order No. {n}","Залишилось {t}":"{t} left",
+ "або карткою":"or by card","Номер картки":"Card number","Термін дії":"Expiry date","ММ/РР":"MM/YY","Код CVV":"CVV code","3 цифри на звороті картки":"3 digits on the back of the card",
+ "Сплатити {x}":"Pay {x}","Скасувати оплату":"Cancel the payment","Дані картки бачить лише банк, не кав'ярня":"Only the bank sees your card details, not the café",
+ "Демо-режим: гроші не списуються":"Demo mode: no money is charged","Тестові картки:":"Test cards:","успіх":"success","відхилено":"declined","недостатньо коштів":"insufficient funds","Будь-яка дата в майбутньому, будь-який CVV.":"Any future date, any CVV.",
+ "Перевірте номер картки":"Check the card number","Невірний термін дії":"Invalid expiry date","Термін дії картки минув":"The card has expired","Введіть 3 цифри":"Enter 3 digits",
+ "Обробляємо оплату…":"Processing the payment…","Не закривайте застосунок":"Do not close the app","Оплату не проведено":"Payment failed","Спробувати ще раз":"Try again","Обрати оплату на місці":"Pay at pickup instead",
+ "Час на оплату минув":"Time for payment is up","Замовлення скасовано, гроші не списано. Кошик збережено.":"The order is cancelled, no money was charged. Your cart is saved.","Повернутися в кошик":"Back to the cart",
+ "Оплачено {x} ✓":"Paid {x} ✓","Замовлення прийнято, ~{n} хв":"Order accepted, ~{n} min","Замовлення прийнято, будемо готові о {t}":"Order accepted, ready at {t}","Оплачено":"Paid","Готуємо":"Preparing","Готово, можна забирати":"Ready, you can pick it up",
+ "Перейти до оплати":"Go to payment","Відкриється сторінка банку. Після оплати поверніться сюди — статус оновиться сам.":"The bank page will open. Come back here after paying — the status updates by itself.",
+ "Оплату скасовано":"Payment cancelled","Скасувати оплату?":"Cancel the payment?","Замовлення не буде створено.":"The order will not be created.","Так, скасувати":"Yes, cancel","Продовжити оплату":"Continue paying",
+ "Оплачено онлайн":"Paid online","Гроші за онлайн-оплату повернуться на картку":"The online payment will be returned to your card","оплату повернено":"refunded","Оплату отримано, замовлення оформлюється. Ми напишемо в Telegram.":"Payment received, the order is being placed. We will write to you in Telegram.",
+ "Онлайн-оплата зараз недоступна. Оберіть оплату на місці.":"Online payment is unavailable now. Choose to pay at pickup.","Оплата пройшла — замовлення прийнято.":"Payment went through — the order is accepted.","Назад до кошика":"Back to the cart"
+});
+// ---- платіжні значки (інлайн SVG, без зовнішніх запитів) ----
+const SVGI={
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>',
+ visa:'<svg viewBox="0 0 48 16" role="img" aria-label="Visa"><path fill="#1A1F71" d="M18.3 15.6h-3.9L16.8.4h3.9zM32.6.8A9.6 9.6 0 0 0 29.1.1c-3.8 0-6.5 2-6.6 4.9 0 2.1 1.9 3.3 3.4 4 1.5.7 2 1.2 2 1.8 0 1-1.2 1.4-2.3 1.4-1.5 0-2.4-.2-3.7-.8l-.5-.2-.5 3.3c.9.4 2.6.8 4.4.8 4.1 0 6.7-2 6.7-5.1 0-1.7-1-3-3.3-4.1-1.4-.7-2.2-1.2-2.2-1.9 0-.6.7-1.3 2.2-1.3a6.8 6.8 0 0 1 2.9.6l.4.2zM42.7.4h-3c-.9 0-1.6.3-2 1.3L32 15.6h4.1l.8-2.3h5l.5 2.3H46zM38 10.2l1.6-4.3.5-1.4.3 1.3.9 4.4zM11.1.4 7.3 10.8l-.4-2.1C6.2 6.3 4 3.7 1.5 2.4l3.5 13.2h4.1L15.2.4z"/><path fill="#F7B600" d="M3.8.4H-2.4L-2.5.7c4.9 1.3 8.1 4.3 9.4 8L5.6 1.7C5.4.7 4.7.4 3.8.4z" transform="translate(2.5 0)"/></svg>',
+ mc:'<svg viewBox="0 0 40 24" role="img" aria-label="Mastercard"><circle cx="14" cy="12" r="10" fill="#EB001B"/><circle cx="26" cy="12" r="10" fill="#F79E1B"/><path fill="#FF5F00" d="M20 4a10 10 0 0 1 0 16 10 10 0 0 1 0-16z"/></svg>',
+ maestro:'<svg viewBox="0 0 40 24" role="img" aria-label="Maestro"><circle cx="14" cy="12" r="10" fill="#EB001B"/><circle cx="26" cy="12" r="10" fill="#00A2E5"/><path fill="#7375CF" d="M20 4a10 10 0 0 1 0 16 10 10 0 0 1 0-16z"/></svg>',
+ card:'<svg viewBox="0 0 40 26" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--mute)"><rect x="2" y="3" width="36" height="20" rx="3.5"/><path d="M2 9h36M7 17h8"/></svg>',
+ appleMark:'<svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9A5 5 0 0 0 1 7.3c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3 0 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5a10.6 10.6 0 0 0 1.4-2.9 4.4 4.4 0 0 1-2.6-4zM11.6 3.2A4.4 4.4 0 0 0 12.6 0a4.6 4.6 0 0 0-3 1.5 4.2 4.2 0 0 0-1 3.1c1.1.1 2.3-.6 3-1.4z"/></svg>',
+ gMark:'<svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1c4.2-3.8 6.6-9.5 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.6-3.8-12.3-9H4.4v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.7 28.2a13.2 13.2 0 0 1 0-8.4v-5.7H4.4a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.4 14.1l7.3 5.7c1.7-5.2 6.6-9 12.3-9z"/></svg>',
+ applePayLogo:'<svg viewBox="0 0 52 22" role="img" aria-label="Apple Pay"><path d="M9.6 5.5c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2zm.9 1.4c-1.4-.1-2.6.8-3.2.8-.7 0-1.7-.8-2.8-.7A4.1 4.1 0 0 0 1 9.1c-1.5 2.6-.4 6.4 1 8.5.7 1 1.5 2.1 2.6 2.1 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7s1.8-1 2.5-2a9 9 0 0 0 1.1-2.4 3.6 3.6 0 0 1-2.2-3.3c0-2.2 1.8-3.2 1.9-3.3a4 4 0 0 0-2.8-1.8z"/><path d="M20.7 3.9c2.9 0 4.9 2 4.9 4.9s-2 5-5 5h-3.2v5.1h-2.3v-15zm-3.3 7.9h2.7c2 0 3.2-1.1 3.2-3s-1.2-3-3.2-3h-2.7zm8.9 4c0-1.9 1.5-3.1 4.1-3.3l3-.2v-.8c0-1.2-.8-2-2.2-2-1.3 0-2.1.6-2.3 1.6h-2.1c.1-2 1.8-3.4 4.4-3.4 2.6 0 4.3 1.4 4.3 3.6v7.6h-2.2V17h-.1c-.6 1.2-2 2-3.5 2-2 0-3.4-1.2-3.4-3.2zm7.1-1v-.9l-2.7.2c-1.4.1-2.1.6-2.1 1.5s.8 1.6 2 1.6c1.6 0 2.8-1 2.8-2.4zm4.3 8.2v-1.8l.7.1c1 0 1.6-.4 2-1.6l.2-.7-4-11.2h2.5l2.8 9.1h.1l2.8-9.1H51l-4.2 11.8c-1 2.7-2 3.6-4.3 3.6z"/></svg>',
+ gPayLogo:'<svg viewBox="0 0 58 22" role="img" aria-label="Google Pay"><path fill="#5F6368" d="M27.4 10.7v6.1h-1.9V1.7h5.1c1.2 0 2.4.4 3.3 1.3a4.3 4.3 0 0 1 0 6.4c-.9.9-2 1.3-3.3 1.3zm0-7.2v5.4h3.2c.7 0 1.4-.3 1.9-.8a2.7 2.7 0 0 0 0-3.8c-.5-.5-1.2-.8-1.9-.8zm12.3 2.6c1.4 0 2.5.4 3.3 1.1.8.8 1.2 1.8 1.2 3.1v6.4h-1.8v-1.4h-.1a3.7 3.7 0 0 1-3.2 1.8c-1.1 0-2-.3-2.7-1a3 3 0 0 1-1.1-2.4c0-1 .4-1.8 1.2-2.4.8-.6 1.8-.9 3.1-.9 1.1 0 2 .2 2.7.6v-.4c0-.7-.3-1.2-.8-1.7a2.8 2.8 0 0 0-1.9-.7c-1.1 0-2 .5-2.6 1.4l-1.7-1c.9-1.3 2.3-2 4.2-2zm-2.4 7.6c0 .5.2.9.6 1.2.4.3.9.5 1.4.5.8 0 1.5-.3 2.1-.9.6-.6.9-1.2.9-2-.6-.5-1.4-.7-2.4-.7-.8 0-1.4.2-1.9.5-.5.4-.7.9-.7 1.4zm17.4-7.3-6.4 14.7h-2l2.4-5.1-4.2-9.6h2.1l3 7.3h.1l3-7.3z"/><path fill="#4285F4" d="M19.6 9.5c0-.6 0-1.2-.1-1.8h-8.1V11H16a4 4 0 0 1-1.7 2.6v2.1h2.8c1.6-1.5 2.5-3.7 2.5-6.2z"/><path fill="#34A853" d="M11.4 17.9c2.3 0 4.2-.8 5.7-2.1l-2.8-2.1c-.8.5-1.7.8-2.9.8-2.2 0-4.1-1.5-4.8-3.5H3.7v2.2a8.6 8.6 0 0 0 7.7 4.7z"/><path fill="#FBBC05" d="M6.6 11c-.4-1.1-.4-2.3 0-3.4V5.4H3.7a8.6 8.6 0 0 0 0 7.8z"/><path fill="#EA4335" d="M11.4 4.1c1.3 0 2.4.4 3.3 1.3l2.5-2.5a8.5 8.5 0 0 0-13.5 2.5l2.9 2.2c.7-2 2.6-3.5 4.8-3.5z"/></svg>',
+ mono:'<svg viewBox="0 0 86 22" role="img" aria-label="monobank"><rect width="22" height="22" rx="6" fill="#000"/><path fill="#fff" d="M5 15.5V8.2c0-.6.5-1.1 1.1-1.1.4 0 .7.2.9.5l4 5.5 4-5.5c.2-.3.5-.5.9-.5.6 0 1.1.5 1.1 1.1v7.3h-1.9v-4.7l-3.2 4.3c-.2.3-.5.5-.9.5s-.7-.2-.9-.5l-3.2-4.3v4.7z"/><text x="26" y="15.5" font-family="Onest,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#000">monobank</text></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ fail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ cvv:'<svg width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><rect x="1" y="1" width="36" height="22" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="5" width="36" height="5" fill="currentColor" opacity=".55"/><rect x="21" y="13.5" width="12" height="5" rx="1.5" fill="none" stroke="#E3A857" stroke-width="1.5"/><text x="27" y="17.6" font-size="4.6" text-anchor="middle" fill="currentColor" font-family="Arial">123</text></svg>'
+};
+// ---- картка: бренд, Луна, термін ----
+const cardDigits=v=>String(v||"").replace(/\D/g,"");
+const cardBrand=d=>/^4/.test(d)?"visa":/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(d)?"mc":/^(50|5[6-9]|6\d)/.test(d)?"maestro":"";
+const cardMax=d=>cardBrand(d)==="maestro"?19:16;
+const luhn=d=>{ if(d.length<12) return false; let s=0,alt=false; for(let i=d.length-1;i>=0;i--){ let n=+d[i]; if(alt){ n*=2; if(n>9) n-=9; } s+=n; alt=!alt; } return s%10===0; };
+// тестові картки демо-банку (4444… не проходить Луна — як і в справжніх пісочницях, приймаємо її лише в демо)
+const DEMO_CARDS=["4444444444444444","4000000000000002","4000000000009995"];
+const cardOk=d=>{ const b=cardBrand(d); if(DEMO_CARDS.includes(d)&&S.pay&&S.pay.demo) return true; return luhn(d)&&(b==="maestro"?d.length>=12&&d.length<=19:d.length===16); };
+const expParse=v=>{ const m=/^(\d{2})\/(\d{2})$/.exec(String(v||"")); if(!m) return null; return {m:+m[1],y:2000+(+m[2])}; };
+const expState=v=>{ const e=expParse(v); if(!e||e.m<1||e.m>12) return "bad"; const n=new Date(), cur=n.getFullYear()*12+n.getMonth(), x=e.y*12+(e.m-1); if(x<cur) return "past"; if(x>cur+12*20) return "bad"; return "ok"; };
+// ---- стан екрана оплати ----
+// S.pay = відповідь pay/create; S.payUI: form | busy | fail | expired | redirect
+function paySave(){ try{ if(S.pay&&S.pay.status==="pending") localStorage.setItem(PAY_LS,JSON.stringify({id:S.pay.id,until:S.pay.expires_at})); else localStorage.removeItem(PAY_LS); }catch(e){} }
+let payTimerT=null, payPollT=null;
+function payStopTimers(){ clearInterval(payTimerT); clearInterval(payPollT); payTimerT=payPollT=null; }
+function payLeft(){ return S.pay?Math.max(0,Date.parse(S.pay.expires_at)-Date.now()):0; }
+function payTick(){
+  const el=$("#ppTimer"); if(!S.pay) return;
+  const ms=payLeft(), mm=Math.floor(ms/60000), ss=Math.floor(ms%60000/1000);
+  if(el){ el.innerHTML=SVGI.clock.replace("<svg ",'<svg width="14" height="14" ')+" "+esc(tr("Залишилось {t}",{t:mm+":"+String(ss).padStart(2,"0")})); el.classList.toggle("low",ms<120000); }
+  if(ms<=0&&S.payUI!=="busy"&&S.payUI!=="expired"){ payStatus(true); }
+}
+async function payStatus(final){
+  if(!S.pay) return; let r=null;
+  try{ r=await api("pay/status",{pay_id:S.pay.id}); }catch(e){ if(final&&payLeft()<=0){ payExpired(); } return; }
+  if(!r||!S.pay||S.screen!=="pay") return;
+  if(r.status==="paid") return payDone({status:"paid",pay:r.pay,order_ok:r.order_ok});
+  if(r.status==="expired"||(final&&payLeft()<=0&&r.status==="pending")) return payExpired();
+  if(r.status==="cancelled"){ S.pay=null; paySave(); payStopTimers(); go("cart"); }
+}
+function payStart(){
+  payStopTimers(); payTick(); payTimerT=setInterval(payTick,1000);
+  // статус: справжній банк — кожні 2 с (поки гість на сторінці банку); демо — кожні 5 с (лише щоб помітити кінець часу / callback)
+  payPollT=setInterval(()=>{ if(S.screen!=="pay"||!S.pay||S.payUI==="busy"||document.hidden) return; payStatus(false); },S.pay&&S.pay.type==="redirect"?2000:5000);
+}
+function payExpired(){ payStopTimers(); S.payUI="expired"; haptic("error"); if(S.pay) S.pay.status="expired"; paySave(); renderPay(); }
+// ---- кошик → оплата ----
+async function startPay(body,t){
+  const ob=$("#orderBtn"); S.busy=true; ob.disabled=true; ob.querySelector("span:first-child").textContent=tr("Готуємо оплату…");
+  let r=null;
+  try{ r=await api("pay/create",body); }
+  catch(e){ S.busy=false; ob.disabled=false; const em=errMsg(e,"Немає зв'язку із закладом. Спробуйте ще раз."); S.err=em; toast(em,9000); haptic("error");
+    if((e.status===409||e.status===503)&&/онлайн-оплата/i.test(String(e.message))&&S.data&&S.data.pay){ S.data.pay.enabled=false; }
+    if(e.status===409&&body.giftId!=null){ S.gift=null; refreshBoot(); } if(e.status===409) liveRefresh(); renderCart(); return; }
+  S.busy=false; ob.disabled=false;
+  if(r&&r.need_pay===false){ S.payM="cash-auto"; try{ await placeOrderNow(body); } finally { if(S.payM==="cash-auto") S.payM="online"; } return; }
+  if(!r||!r.pay){ toast(tr("Онлайн-оплата зараз недоступна. Оберіть оплату на місці."),7000); return; }
+  S.pay=r.pay; S.payUI=S.pay.type==="redirect"?"redirect":"form"; S.payErr=null; S.payCard={n:"",e:"",c:"",touched:{}};
+  paySave(); go("pay"); payStart();
+}
+function payDone(r){
+  payStopTimers(); haptic("success");
+  const p=r.pay||S.pay||{}, q=S.pay||p;
+  const o=Object.assign({number:p.order_id,state:"accepted",pickup:q.pickup,wait:q.wait,at:q.at,pre:q.pre,here:q.here,total:p.amount,items:(q.items||[]).map(i=>({name:i.name,qty:i.qty,price:i.price}))},r.order||{});
+  o.paid={amount:p.amount}; o.pay_method="online"; o.order_ok=r.order_ok!==false;
+  if(o.pre&&o.pre.date) o.pickup=dayWord(o.pre.date)+", "+o.pre.time+" · "+tr("передзамовлення");
+  const giftId=q.gift_id||null;
+  if(S.data&&S.data.loyalty&&S.gift){ S.data.loyalty.gifts=S.data.loyalty.gifts.filter(g=>String(g.id)!==String(S.gift.id)); } S.gift=null;
+  S.pay=null; paySave();
+  S.err=""; S.tick=0; S.last=o; S.cart={}; S.edit=null; saveCart(); S.comment=""; S.pickMode="asap"; S.pickup="Якнайшвидше"; S.pickDay="";
+  go("track"); loadOrders();
+}
+async function payCardSubmit(){
+  if(S.payUI==="busy"||!S.pay) return;
+  const C=S.payCard, d=cardDigits(C.n);
+  if(!cardOk(d)||expState(C.e)!=="ok"||!/^\d{3}$/.test(C.c)) return;
+  S.payUI="busy"; renderPay();
+  let r=null, err=null;
+  try{ r=await api("pay/demo-confirm",{pay_id:S.pay.id,method:"card",bin:d.slice(0,6),last4:d.slice(-4)}); }catch(e){ err=e; }
+  C.c=""; // CVV ніде не зберігається
+  payResult(r,err);
+}
+async function payWallet(method){
+  if(S.payUI==="busy"||!S.pay) return;
+  S.payUI="busy"; renderPay(); let r=null, err=null;
+  try{ r=await api("pay/demo-confirm",{pay_id:S.pay.id,method}); }catch(e){ err=e; }
+  payResult(r,err);
+}
+async function payResult(r,err){
+  if(r&&r.status==="paid") return payDone(r);
+  // обрив зв'язку / довга відповідь: гроші могли вже пройти → спершу питаємо статус
+  if(err&&!err.status&&S.pay){ for(let i=0;i<3;i++){ try{ const s=await api("pay/status",{pay_id:S.pay.id}); if(s&&s.status==="paid") return payDone({status:"paid",pay:s.pay,order_ok:s.order_ok}); if(s&&s.status==="expired") return payExpired(); if(s&&s.status==="pending") break; }catch(e){} await new Promise(res=>setTimeout(res,2000)); } }
+  if(err&&(err.status===410)) return payExpired();
+  if(err&&err.status===409&&/минув/.test(String(err.message))) return payExpired();
+  haptic("error"); S.payUI="fail"; S.payErr=err?errMsg(err,"Немає зв'язку із закладом. Спробуйте ще раз."):tr("Немає зв'язку із закладом. Спробуйте ще раз."); renderPay();
+}
+async function payCancel(toCash){
+  const p=S.pay; payStopTimers(); S.pay=null; paySave();
+  if(p&&p.status!=="expired"){ try{ await api("pay/cancel",{pay_id:p.id,reason:toCash?"cash":""}); }catch(e){} }
+  if(toCash){ S.payM="cash"; try{localStorage.setItem(PAYM_LS,"cash");}catch(e){} go("cart"); setTimeout(()=>placeOrder(),50); }
+  else { go("cart"); }
+}
+function payAskCancel(){
+  const d=document.createElement("div"); d.className="pp-over"; d.id="ppAsk";
+  d.innerHTML=`<div class="card" style="max-width:320px;margin:0 20px;text-align:center"><b style="font-size:16px">${tr("Скасувати оплату?")}</b><div style="color:var(--soft);font-weight:400">${tr("Замовлення не буде створено.")}</div><button class="btn center" data-pp="ask-no">${tr("Продовжити оплату")}</button><button class="pp-cancel" data-pp="ask-yes">${tr("Так, скасувати")}</button></div>`;
+  $("#app").appendChild(d);
+}
+// ---- екран ----
+function renderPay(){
+  const p=S.pay, el=$("#payBody"); if(!el) return;
+  const ov=$("#ppOver"); if(ov) ov.remove();
+  if(!p&&S.payUI!=="expired"){ el.innerHTML=""; return; }
+  const shop=(S.data&&S.data.info&&((isEn()&&S.data.info.name_en)||S.data.info.name))||CONFIG.SHOP_NAME;
+  const head=`<div class="pp-head"><div class="pp-shop">${esc(shop)}</div><div class="pp-no">${esc(tr("Замовлення № {n}",{n:p?p.no||String(p.order_id).split("-").pop():""}))}</div><div class="pp-amt">${moneyF(p?p.amount:0)}</div><span class="pp-timer" id="ppTimer"></span></div>`;
+  if(S.payUI==="expired"){
+    el.innerHTML=`<div class="pp-state"><div class="pp-ic warn">${SVGI.clock}</div><h2>${tr("Час на оплату минув")}</h2><p>${tr("Замовлення скасовано, гроші не списано. Кошик збережено.")}</p></div><button class="btn center" data-pp="to-cart">${tr("Повернутися в кошик")}</button>`;
+    return;
+  }
+  if(S.payUI==="fail"){
+    el.innerHTML=head+`<div class="pp-state" style="padding-top:12px"><div class="pp-ic bad">${SVGI.fail}</div><h2>${tr("Оплату не проведено")}</h2><p>${esc(S.payErr||"")}</p></div>
+      <button class="btn center" data-pp="retry">${tr("Спробувати ще раз")}</button><button class="btn ghost center" data-pp="cash">${tr("Обрати оплату на місці")}</button>`;
+    payTick(); return;
+  }
+  const demo=p.demo||p.provider==="demo";
+  const logos=`<div class="pp-logos"><span class="lg">${SVGI.visa}</span><span class="lg">${SVGI.mc}</span><span class="lg">${SVGI.applePayLogo}</span><span class="lg">${SVGI.gPayLogo}</span><span class="lg">${SVGI.mono}</span></div>
+    <div class="pp-note">${SVGI.lock.replace("<svg ",'<svg width="13" height="13" ')}${tr("Дані картки бачить лише банк, не кав'ярня")}</div>`;
+  const demoBar=demo?`<div class="pp-demo"><span>⚠️</span><span>${tr("Демо-режим: гроші не списуються")}</span></div>`:"";
+  if(S.payUI==="redirect"||p.type==="redirect"){
+    el.innerHTML=head+demoBar+`<div class="card" style="padding:14px;color:var(--soft);line-height:1.45">${tr("Відкриється сторінка банку. Після оплати поверніться сюди — статус оновиться сам.")}</div>
+      <button class="btn center" data-pp="open">${tr("Перейти до оплати")}</button><button class="pp-cancel" data-pp="cancel">${tr("Скасувати оплату")}</button>`+logos;
+    payTick(); return;
+  }
+  const pf=platform(), C=S.payCard||(S.payCard={n:"",e:"",c:"",touched:{}});
+  const wallet=pf==="apple"?`<button class="pp-wbtn pp-apple" data-pp="apple" aria-label="Apple Pay">${SVGI.appleMark}<span style="font-size:20px;letter-spacing:-.01em">Pay</span></button>`
+    :pf==="google"?`<button class="pp-wbtn pp-google" data-pp="google" aria-label="Google Pay">${SVGI.gMark}<span style="font-size:19px;color:#3c4043">Pay</span></button>`:"";
+  const test=demo?`<div class="pp-test">${tr("Тестові картки:")}<br><button data-pp-card="4444444444444444"><b>4444 4444 4444 4444</b></button> — ${tr("успіх")}<br><button data-pp-card="4000000000000002"><b>4000 0000 0000 0002</b></button> — ${tr("відхилено")}<br><button data-pp-card="4000000000009995"><b>4000 0000 0000 9995</b></button> — ${tr("недостатньо коштів")}<br>${tr("Будь-яка дата в майбутньому, будь-який CVV.")}</div>`:"";
+  el.innerHTML=head+demoBar
+   +(wallet?`<div class="pp-wallet">${wallet}</div><div class="pp-or">${tr("або карткою")}</div>`:"")
+   +`<div class="card pp-form">
+      <div class="pp-f"><label for="ppNum">${tr("Номер картки")}</label><div class="pp-in num"><input id="ppNum" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23" value="${esc(C.n)}"><span class="pp-brand" id="ppBrand"></span></div><div class="pp-err" id="ppNumE"></div></div>
+      <div class="pp-two">
+        <div class="pp-f"><label for="ppExp">${tr("Термін дії")}</label><div class="pp-in"><input id="ppExp" inputmode="numeric" autocomplete="cc-exp" placeholder="${tr("ММ/РР")}" maxlength="5" value="${esc(C.e)}"></div><div class="pp-err" id="ppExpE"></div></div>
+        <div class="pp-f"><label for="ppCvv">${tr("Код CVV")}</label><div class="pp-in pp-cvv"><input id="ppCvv" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="3" value="${esc(C.c)}"><button class="pp-q" data-pp="cvvtip" aria-label="${tr("3 цифри на звороті картки")}"><span>?</span></button></div><div class="pp-err" id="ppCvvE"></div></div>
+      </div>
+      <div class="pp-tip hide" id="ppTip">${SVGI.cvv}<span>${tr("3 цифри на звороті картки")}</span></div>
+      <button class="btn pp-pay" id="ppPay" data-pp="pay">${SVGI.lock.replace("<svg ",'<svg width="16" height="16" ')}<span>${tr("Сплатити {x}",{x:money(p.amount)})}</span></button>
+      <button class="pp-cancel" data-pp="cancel">${tr("Скасувати оплату")}</button>
+    </div>`+test+logos;
+  payValidate(); payTick();
+  if(S.payUI==="busy"){ const o=document.createElement("div"); o.className="pp-over"; o.id="ppOver"; o.innerHTML=`<div class="card"><div class="pp-spin"></div><div>${tr("Обробляємо оплату…")}</div><div style="color:var(--mute);font-weight:400;font-size:12.5px">${tr("Не закривайте застосунок")}</div></div>`; $("#app").appendChild(o); $$("#payBody button").forEach(b=>b.disabled=true); }
+}
+function payValidate(){
+  const C=S.payCard; if(!C||!$("#ppNum")) return false;
+  const d=cardDigits(C.n), b=cardBrand(d);
+  $("#ppBrand").innerHTML=b?SVGI[b]:SVGI.card;
+  const nOk=cardOk(d), eS=expState(C.e), cOk=/^\d{3}$/.test(C.c);
+  const show=(id,bad,msg)=>{ const i=$("#"+id), e=$("#"+id+"E"); i.classList.toggle("bad",!!bad); e.textContent=bad?msg:""; };
+  show("ppNum",C.touched.n&&!nOk&&d.length>0,tr("Перевірте номер картки"));
+  show("ppExp",C.touched.e&&eS!=="ok"&&C.e.length>0,eS==="past"?tr("Термін дії картки минув"):tr("Невірний термін дії"));
+  show("ppCvv",C.touched.c&&!cOk&&C.c.length>0,tr("Введіть 3 цифри"));
+  const ok=nOk&&eS==="ok"&&cOk; const pb=$("#ppPay"); if(pb) pb.disabled=!ok||S.payUI==="busy"; return ok;
+}
+document.addEventListener("input",e=>{
+  const id=e.target.id; if(!S.payCard||!["ppNum","ppExp","ppCvv"].includes(id)) return; const C=S.payCard, el=e.target;
+  if(id==="ppNum"){ const d=cardDigits(el.value).slice(0,19); const dd=d.slice(0,cardMax(d)); C.n=dd.replace(/(\d{4})(?=\d)/g,"$1 "); el.value=C.n; if(cardBrand(dd)!=="maestro"&&dd.length===16||dd.length===19){ C.touched.n=true; if(cardOk(dd)) $("#ppExp").focus(); } }
+  if(id==="ppExp"){ let d=cardDigits(el.value).slice(0,4); if(d.length===1&&+d>1) d="0"+d; C.e=d.length>2?d.slice(0,2)+"/"+d.slice(2):d.length===2&&!(e.inputType||"").startsWith("delete")?d+"/":d; el.value=C.e; if(C.e.length===5){ C.touched.e=true; if(expState(C.e)==="ok") $("#ppCvv").focus(); } }
+  if(id==="ppCvv"){ C.c=cardDigits(el.value).slice(0,3); el.value=C.c; if(C.c.length===3) C.touched.c=true; }
+  payValidate();
+});
+document.addEventListener("focusout",e=>{ const k={ppNum:"n",ppExp:"e",ppCvv:"c"}[e.target.id]; if(k&&S.payCard){ S.payCard.touched[k]=true; payValidate(); } });
+document.addEventListener("click",e=>{
+  const pc=e.target.closest("[data-pp-card]"); if(pc&&S.payCard){ S.payCard.n=pc.dataset.ppCard.replace(/(\d{4})(?=\d)/g,"$1 "); const y=String(new Date().getFullYear()+2).slice(2); if(!S.payCard.e) S.payCard.e="12/"+y; renderPay(); const c=$("#ppCvv"); if(c) c.focus(); return; }
+  const pm=e.target.closest("[data-paym]"); if(pm){ S.payM=pm.dataset.paym==="cash"?"cash":"online"; try{localStorage.setItem(PAYM_LS,S.payM);}catch(x){} renderCart(); return; }
+  const b=e.target.closest("[data-pp]"); if(!b||b.disabled) return; const a=b.dataset.pp;
+  if(a==="pay") payCardSubmit();
+  else if(a==="apple") payWallet("apple_pay");
+  else if(a==="google") payWallet("google_pay");
+  else if(a==="cancel") payAskCancel();
+  else if(a==="ask-no"){ const d=$("#ppAsk"); if(d) d.remove(); }
+  else if(a==="ask-yes"){ const d=$("#ppAsk"); if(d) d.remove(); toast(tr("Оплату скасовано"),2500); payCancel(false); }
+  else if(a==="retry"){ S.payUI="form"; S.payErr=null; renderPay(); }
+  else if(a==="cash") payCancel(true);
+  else if(a==="to-cart"){ S.pay=null; S.payUI=null; paySave(); go("cart"); }
+  else if(a==="cvvtip"){ const t=$("#ppTip"); if(t) t.classList.toggle("hide"); }
+  else if(a==="open"&&S.pay&&S.pay.url){ if(tg&&tg.openLink) tg.openLink(S.pay.url); else window.open(S.pay.url,"_blank","noopener"); }
+});
+// відкрили застосунок знову під час оплати → повертаємось на екран оплати (той самий таймер)
+async function payResume(){
+  let x=null; try{ x=JSON.parse(localStorage.getItem(PAY_LS)||"null"); }catch(e){}
+  if(!x||!x.id||!CONFIG.API_URL) return; if(Date.parse(x.until)+60000<Date.now()){ try{localStorage.removeItem(PAY_LS);}catch(e){} return; }
+  try{ const r=await api("pay/status",{pay_id:x.id}); if(!r||!r.pay) return;
+    if(r.status==="pending"){ S.pay=r.pay; S.payUI=r.pay.type==="redirect"?"redirect":"form"; S.payCard={n:"",e:"",c:"",touched:{}}; go("pay"); payStart(); }
+    else if(r.status==="paid"){ S.pay=r.pay; payDone({pay:r.pay,order_ok:r.order_ok}); }
+    else { try{localStorage.removeItem(PAY_LS);}catch(e){} }
+  }catch(e){}
 }
 
 /* ===== ПОДІЇ ===== */
