@@ -257,7 +257,7 @@ const CONFIG = {
   API_URL: "https://exponent-energize-donated.ngrok-free.dev/webhook/miniapp",   // порожньо = демо-режим
   SHOP_NAME: "Coffee AI"
 };
-const APP_VER="2026-12-09a"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
+const APP_VER="2026-12-10a"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
 // тема більше не вшита: кольори, шрифт, заокруглення й вигляд меню приходять з сайту адміна (bootstrap → appearance), див. applyAppearance у <head>
 
 /* ===== ДЕМО-ДАНІ (у бойовому режимі приходять з API) ===== */
@@ -951,6 +951,7 @@ function renderTrack(){
     if(o.at) x=o.pre&&o.pre.date&&o.pre.date!==kyivNow().date?tr("Будемо готові {d} о {t}",{d:dayWord(o.pre.date),t:o.at}):tr("Будемо готові о {t}",{t:o.at});
     else if(o.wait) x=tr("Орієнтовно ~{n} хв",{n:o.wait});
     return x?`<div style="color:var(--acc2);margin-top:6px;font-weight:700">⏱ ${esc(x)}</div>`:""; })()}</div>
+  ${st==="ready"?`<div class="card" id="pickNo" style="border:2px solid var(--acc);padding:16px 14px;text-align:center"><div style="font-size:15px;color:var(--soft)">${tr("Назвіть номер")}</div><div style="font-family:var(--hf),sans-serif;font-weight:800;font-size:44px;line-height:1.1;letter-spacing:.04em;margin:4px 0">${esc(String(o.number||"").split("-").filter(Boolean).pop()||"")}</div><div style="font-size:18px;font-weight:700">${tr("або своє ім'я")}</div>${pa>0?`<div style="margin-top:10px;font-size:17px;font-weight:800;color:var(--acc2)">💳 ${tr("Оплачено, платити не треба")}</div>`:""}</div>`:""}
   <div class="card" style="padding:12px 14px">${steps}</div>
   <div class="card sum" style="padding:12px 14px">${o.items.map(i=>`<div><span>${esc(trItem(i.name))}</span><span>${tr("{n} шт.",{n:i.qty})}</span></div>`).join("")}<div class="t"><span>${pa>0?"💳 "+tr("Оплачено онлайн"):tr("До сплати")}</span><span>${money(pa>0?pa:o.total)}</span></div></div>
   ${pa>0&&o.order_ok===false?`<div class="card" style="padding:12px 14px;color:var(--soft)">${tr("Оплату отримано, замовлення оформлюється. Ми напишемо в Telegram.")}</div>`:""}
@@ -1337,6 +1338,7 @@ Object.assign(I18N.en,{
  "Перевірте номер картки":"Check the card number","Невірний термін дії":"Invalid expiry date","Термін дії картки минув":"The card has expired","Введіть 3 цифри":"Enter 3 digits",
  "Обробляємо оплату…":"Processing the payment…","Не закривайте застосунок":"Do not close the app","Оплату не проведено":"Payment failed","Спробувати ще раз":"Try again","Обрати оплату на місці":"Pay at pickup instead",
  "Час на оплату минув":"Time for payment is up","Замовлення скасовано, гроші не списано. Кошик збережено.":"The order is cancelled, no money was charged. Your cart is saved.","Повернутися в кошик":"Back to the cart",
+ "Назвіть номер":"Say the number","або своє ім'я":"or your name","Оплачено, платити не треба":"Paid — nothing to pay",
  "Оплачено {x} ✓":"Paid {x} ✓","Замовлення прийнято, ~{n} хв":"Order accepted, ~{n} min","Замовлення прийнято, будемо готові о {t}":"Order accepted, ready at {t}","Оплачено":"Paid","Готуємо":"Preparing","Готово, можна забирати":"Ready, you can pick it up",
  "Перейти до оплати":"Go to payment","Відкриється сторінка банку. Після оплати поверніться сюди — статус оновиться сам.":"The bank page will open. Come back here after paying — the status updates by itself.",
  "Оплату скасовано":"Payment cancelled","Скасувати оплату?":"Cancel the payment?","Замовлення не буде створено.":"The order will not be created.","Так, скасувати":"Yes, cancel","Продовжити оплату":"Continue paying",
