@@ -130,7 +130,15 @@ input,textarea,select{font-size:16px!important}
 .paytag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;vertical-align:1px}
 .paytag.on{background:var(--okbg);color:var(--ok)}
 .paytag.cash{background:var(--tab);color:var(--soft);border:1px solid var(--line)}
-@media (max-width:360px){.pp-amt{font-size:33px}.pp-two{gap:8px}.pp-logos{gap:6px}.pp-logos svg{height:20px}}
+@media (max-width:360px){.pp-amt{font-size:33px}.pp-two{gap:8px}.pp-logos{gap:6px}.pp-logos svg{height:20px}
+ .pp-in input{letter-spacing:0;padding:0 10px}.pp-in.num input{padding-right:50px}.pp-brand{right:8px;width:36px;height:24px}.pp-brand svg{width:36px;height:24px}}
+/* 11.12 адаптивність: опис у плитці — 2 рядки з «…»; на планшеті й ширших екранах — ширше полотно і 3 колонки меню */
+.nmb{display:block;width:100%;padding:13px 0;margin:-13px 0;position:relative}
+.tdesc{color:var(--mute);font-size:12px;line-height:1.35;margin:2px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+@media (min-width:700px){#app{max-width:720px}#items{grid-template-columns:repeat(3,minmax(0,1fr))}.pic{height:128px}}
+@media (min-width:1000px){#app{max-width:880px}#items{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 11.12: коли відкрита клавіатура — ховаємо нижні панелі, щоб вони не закривали поле */
+body.kb .tabs,body.kb .dock{display:none!important}
 </style>
 <script>
 /* ===== ВИГЛЯД (appearance з сайту адміна) =====
@@ -184,7 +192,7 @@ function applyAppearance(a,save){
 <!-- МЕНЮ -->
 <section class="screen on" id="s-menu">
  <div class="top"><div><div class="cap" id="shopSub">Кав'ярня</div><h1 id="shopName">Coffee AI</h1></div>
-  <div style="display:flex;gap:8px;align-items:center;flex:none"><button class="pill" id="langBtn" aria-label="Мова / Language" style="min-height:36px;padding:0 10px;font-size:12px"></button><button class="pill" id="bonusChip" style="border-color:var(--acc);color:var(--acc);font-weight:700">0 бонусів</button></div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex:none"><button class="pill" id="langBtn" aria-label="Мова / Language" style="min-height:44px;min-width:44px;padding:0 10px;font-size:12px"></button><button class="pill" id="bonusChip" style="border-color:var(--acc);color:var(--acc);font-weight:700">0 бонусів</button></div></div>
  <div class="scroll">
   <div class="card hide" id="activeOrder" role="button" tabindex="0" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:var(--acc);cursor:pointer"><div><div class="cap" style="color:var(--acc2);font-weight:700" data-i18n="Ваше замовлення">Ваше замовлення</div><b id="activeTxt"></b></div><span style="color:var(--acc);font-size:22px">›</span></div>
   <div class="card hide" id="promo" data-go="bonus" role="button" style="cursor:pointer;padding:16px;background:linear-gradient(135deg,var(--hero),var(--card))">
@@ -257,7 +265,7 @@ const CONFIG = {
   API_URL: "https://exponent-energize-donated.ngrok-free.dev/webhook/miniapp",   // порожньо = демо-режим
   SHOP_NAME: "Coffee AI"
 };
-const APP_VER="2026-12-10a"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
+const APP_VER="2026-12-11q"; // показується внизу «Інфо»: видно, яка версія реально завантажилась у Telegram (кеш)
 // тема більше не вшита: кольори, шрифт, заокруглення й вигляд меню приходять з сайту адміна (bootstrap → appearance), див. applyAppearance у <head>
 
 /* ===== ДЕМО-ДАНІ (у бойовому режимі приходять з API) ===== */
@@ -316,7 +324,7 @@ const I18N={en:{
  "Замовлення":"Order","Повернутись до меню":"Back to the menu","Бронювання столика":"Table booking","Мої бонуси":"My bonuses","Про кав'ярню":"About the café","Розділи":"Sections",
  "Меню":"Menu","Бронь":"Booking","Бонуси":"Bonuses","Інфо":"Info","Мова / Language":"Мова / Language",
  "Довго немає відповіді від закладу. Спробуйте ще раз.":"The café is taking too long to answer. Please try again.","Немає зв'язку із закладом. Перевірте інтернет.":"No connection to the café. Check your internet connection.",
- "Завантажуємо меню…":"Loading the menu…","Немає зв'язку. Показано збережене меню.":"No connection. Showing the saved menu.","Працюємо в демо-режимі":"Demo mode",
+ "Завантажуємо меню…":"Loading the menu…","Немає зв'язку. Показано збережене меню.":"No connection. Showing the saved menu.",
  "Оновлено в кошику":"Updated in the cart","Зміни збережено":"Changes saved","Мову змінено":"Language changed",
  // меню
  "Відчинено до {t}":"Open until {t}","Зачинено · замовлення на {d}":"Closed · orders for {d}","Зараз зачинено":"Closed now","Ваш подарунок":"Your gift",
@@ -376,7 +384,7 @@ const I18N={en:{
  "Немає зараз":"Unavailable","Немає":"Unavailable","«{x}» вже немає, замініть напій":"«{x}» is no longer available, please change the drink","Цієї позиції зараз немає, приберіть її з кошика":"This item is unavailable now, please remove it from the cart",
  "Деяких позицій або опцій уже немає. Замініть їх, щоб оформити замовлення.":"Some items or options are no longer available. Replace them to place the order.","Замініть недоступне":"Replace unavailable items","Оберіть інший варіант":"Choose another option",
  "Орієнтовно ~{n} хв":"About ~{n} min","На певний час":"At a set time","Будемо готові о {t}":"We'll have it ready at {t}","Будемо готові {d} о {t}":"We'll have it ready {d} at {t}",
- "Як забираєте?":"How will you have it?","З собою":"To go","На місці":"Here","Телефон для баристи (необов'язково)":"Phone for the barista (optional)"
+ "Як забираєте?":"How will you have it?","З собою":"To go","На місці":"Here","Телефон для баристи (необов'язково)":"Phone for the barista (optional)","Телефон (необов'язково)":"Phone (optional)"
 }};
 let LANG=(()=>{try{const l=localStorage.getItem("ca_lang");return LANGS.some(x=>x[0]===l)?l:"uk";}catch(e){return "uk";}})();
 const t=(s,v)=>{let r=(LANG!=="uk"&&I18N[LANG]&&I18N[LANG][s])||s; if(v) r=r.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m); return r;};
@@ -596,7 +604,7 @@ async function load(){
     if(d){ try{ localStorage.setItem("ca_boot",JSON.stringify(d)); }catch(e){} syncLang(d); }
   }catch(e){
     if(cached&&cached.menu){ S.data=cached; toast(tr("Немає зв'язку. Показано збережене меню."),4000); }
-    else { S.data=DEMO; toast(tr("Працюємо в демо-режимі")); }
+    else { S.data=DEMO; toast(tr("Немає зв'язку. Показано збережене меню.")); }
   }
   // телефон для баристи: збережений на пристрої → телефон з останньої броні
   try{ S.phone=localStorage.getItem("ca_phone")||""; }catch(e){} if(!S.phone&&S.data&&S.data.booking&&S.data.booking.phone) S.phone=String(S.data.booking.phone);
@@ -748,14 +756,14 @@ function renderMenu(){
   const plus=(m,st)=>itemOut(m)?`<span class="na-tag">${tr("Немає зараз")}</span>`:`<button class="sq acc" data-add="${m.id}" aria-label="${esc(tr("Додати {x}",{x:nm(m)}))}"${st||""}>+</button>`;
   $("#items").innerHTML=list.length?list.map(m=>asList?`<div class="card" style="display:flex;align-items:center;gap:12px;padding:10px"${itemOut(m)?' aria-disabled="true"':""}>
     <div class="pic ${itemOut(m)?"na-off":""}"${pa(m)} style="width:64px;height:64px;flex:none;border-radius:var(--r-sm);font-size:22px">${pic(m)}</div>
-    <div style="flex:1;min-width:0" class="${itemOut(m)?"na-off":""}"><button${pa(m)} style="background:none;border:0;color:var(--text);font-weight:700;font-size:14px;padding:0;text-align:left">${esc(nm(m))}</button>
+    <div style="flex:1;min-width:0" class="${itemOut(m)?"na-off":""}"><button${pa(m)} class="nmb" style="background:none;border:0;color:var(--text);font-weight:700;font-size:14px;text-align:left">${esc(nm(m))}</button>
     <div style="color:var(--mute);font-size:12px;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ds(m))}</div>
     <b style="font-size:15px;font-family:var(--hf),sans-serif">${money(m.price)}</b></div>
     ${plus(m,' style="flex:none"')}</div>`
     :`<div class="card" style="overflow:hidden"${itemOut(m)?' aria-disabled="true"':""}>
     <div class="pic ${itemOut(m)?"na-off":""}"${pa(m)}>${pic(m)}</div>
-    <div style="padding:10px 10px 10px 12px"><button${pa(m)} class="${itemOut(m)?"na-off":""}" style="background:none;border:0;color:var(--text);font-weight:700;font-size:14px;padding:0;text-align:left">${esc(nm(m))}</button>
-    <div style="color:var(--mute);font-size:12px;margin:2px 0 8px">${esc(ds(m).slice(0,28))}</div>
+    <div style="padding:10px 10px 10px 12px"><button${pa(m)} class="nmb ${itemOut(m)?"na-off":""}" style="background:none;border:0;color:var(--text);font-weight:700;font-size:14px;text-align:left">${esc(nm(m))}</button>
+    <div class="tdesc">${esc(ds(m))}</div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><b style="font-size:15px;font-family:var(--hf),sans-serif" class="${itemOut(m)?"na-off":""}">${money(m.price)}</b>${plus(m)}</div></div></div>`).join(""):`<div style="grid-column:1/-1;color:var(--mute)">${tr("Нічого не знайдено")}</div>`;
   const ao=activeOrder(); $("#activeOrder").classList.toggle("hide",!ao); if(ao) $("#activeTxt").textContent=ao.number+" · "+(stLabel(ao)||tr("у роботі"));
   const t=totals(); $("#cartDock").classList.toggle("hide",!t.count);
@@ -887,7 +895,7 @@ function renderCart(){
     <div class="slots" style="margin-top:8px">${((days.find(d=>d.date===S.pickDay)||{}).slots||[]).map(x=>`<button class="pill ${S.pickup===x?"on":""}" data-slot="${x}">${x}</button>`).join("")}</div>`}</div>
   <div><div class="cap" style="margin-bottom:8px">${tr("Як забираєте?")}</div><div class="row"><button class="pill ${!S.here?"on":""}" data-here="0" style="flex:1">🥡 ${tr("З собою")}</button><button class="pill ${S.here?"on":""}" data-here="1" style="flex:1">🪑 ${tr("На місці")}</button></div></div>
   <input type="text" id="comment" maxlength="300" placeholder="${tr("Коментар до замовлення")}" value="${esc(S.comment)}" aria-label="${tr("Коментар")}">
-  <input type="tel" id="ordPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="${tr("Телефон для баристи (необов'язково)")}" value="${esc(S.phone)}" aria-label="${tr("Телефон")}">
+  <input type="tel" id="ordPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="${tr("Телефон (необов'язково)")}" value="${esc(S.phone)}" aria-label="${tr("Телефон")}">
   <div class="card sum" style="padding:12px 14px"><div><span>${tr("Сума")}</span><span>${money(t.sum)}</span></div>${t.giftAmt?`<div><span>${tr("Подарунок")}</span><span>−${money(t.giftAmt)}</span></div>`:""}<div class="t"><span>${tr("До сплати")}</span><span>${money(t.pay)}</span></div><div style="color:var(--mute);font-size:12px;padding-top:8px">${tr("Підсумок орієнтовний: точну суму покаже оформлене замовлення.")}</div></div>`;
   // 09.12 онлайн-оплата: секція над кнопкою (лише коли сервер її ввімкнув і є що платити; подарунок покрив усе → як раніше)
   const pc=payCfg(), showPay=!!pc&&t.pay>0;
@@ -1334,7 +1342,7 @@ Object.assign(I18N.en,{
  "Заплатите, коли заберете":"You pay when you pick it up","Оплатити":"Pay","Готуємо оплату…":"Preparing the payment…","Захищена оплата":"Secure payment","Замовлення № {n}":"Order No. {n}","Залишилось {t}":"{t} left",
  "або карткою":"or by card","Номер картки":"Card number","Термін дії":"Expiry date","ММ/РР":"MM/YY","Код CVV":"CVV code","3 цифри на звороті картки":"3 digits on the back of the card",
  "Сплатити {x}":"Pay {x}","Скасувати оплату":"Cancel the payment","Дані картки бачить лише банк, не кав'ярня":"Only the bank sees your card details, not the café",
- "Демо-режим: гроші не списуються":"Demo mode: no money is charged","Тестові картки:":"Test cards:","успіх":"success","відхилено":"declined","недостатньо коштів":"insufficient funds","Будь-яка дата в майбутньому, будь-який CVV.":"Any future date, any CVV.",
+ "Демо-режим: гроші не списуються":"Demo mode: no money is charged","Номер картки неповний":"The card number is incomplete","Перевірте номер картки: схоже, помилка в цифрах":"Check the card number: there seems to be a typo","Тестові картки:":"Test cards:","успіх":"success","відхилено":"declined","недостатньо коштів":"insufficient funds","Будь-яка дата в майбутньому, будь-який CVV.":"Any future date, any CVV.",
  "Перевірте номер картки":"Check the card number","Невірний термін дії":"Invalid expiry date","Термін дії картки минув":"The card has expired","Введіть 3 цифри":"Enter 3 digits",
  "Обробляємо оплату…":"Processing the payment…","Не закривайте застосунок":"Do not close the app","Оплату не проведено":"Payment failed","Спробувати ще раз":"Try again","Обрати оплату на місці":"Pay at pickup instead",
  "Час на оплату минув":"Time for payment is up","Замовлення скасовано, гроші не списано. Кошик збережено.":"The order is cancelled, no money was charged. Your cart is saved.","Повернутися в кошик":"Back to the cart",
@@ -1367,9 +1375,10 @@ const cardDigits=v=>String(v||"").replace(/\D/g,"");
 const cardBrand=d=>/^4/.test(d)?"visa":/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(d)?"mc":/^(50|5[6-9]|6\d)/.test(d)?"maestro":"";
 const cardMax=d=>cardBrand(d)==="maestro"?19:16;
 const luhn=d=>{ if(d.length<12) return false; let s=0,alt=false; for(let i=d.length-1;i>=0;i--){ let n=+d[i]; if(alt){ n*=2; if(n>9) n-=9; } s+=n; alt=!alt; } return s%10===0; };
-// тестові картки демо-банку (4444… не проходить Луна — як і в справжніх пісочницях, приймаємо її лише в демо)
+// тестові картки демо-банку (4444… не проходить Луна — як і в справжніх пісочницях). 11.12: приймаються й показуються лише з ?test=1 в адресі
+const TESTQ=(()=>{ try{ return /(?:^|[?&])test=1(?:&|$)/.test(location.search)||/(?:^|[?&#])test=1(?:&|$)/.test(location.hash); }catch(e){ return false; } })();
 const DEMO_CARDS=["4444444444444444","4000000000000002","4000000000009995"];
-const cardOk=d=>{ const b=cardBrand(d); if(DEMO_CARDS.includes(d)&&S.pay&&S.pay.demo) return true; return luhn(d)&&(b==="maestro"?d.length>=12&&d.length<=19:d.length===16); };
+const cardOk=d=>{ const b=cardBrand(d); if(DEMO_CARDS.includes(d)&&TESTQ&&S.pay&&S.pay.demo) return true; return luhn(d)&&(b==="maestro"?d.length>=12&&d.length<=19:d.length===16); };
 const expParse=v=>{ const m=/^(\d{2})\/(\d{2})$/.exec(String(v||"")); if(!m) return null; return {m:+m[1],y:2000+(+m[2])}; };
 const expState=v=>{ const e=expParse(v); if(!e||e.m<1||e.m>12) return "bad"; const n=new Date(), cur=n.getFullYear()*12+n.getMonth(), x=e.y*12+(e.m-1); if(x<cur) return "past"; if(x>cur+12*20) return "bad"; return "ok"; };
 // ---- стан екрана оплати ----
@@ -1478,7 +1487,7 @@ function renderPay(){
   const demo=p.demo||p.provider==="demo";
   const logos=`<div class="pp-logos"><span class="lg">${SVGI.visa}</span><span class="lg">${SVGI.mc}</span><span class="lg">${SVGI.applePayLogo}</span><span class="lg">${SVGI.gPayLogo}</span><span class="lg">${SVGI.mono}</span></div>
     <div class="pp-note">${SVGI.lock.replace("<svg ",'<svg width="13" height="13" ')}${tr("Дані картки бачить лише банк, не кав'ярня")}</div>`;
-  const demoBar=demo?`<div class="pp-demo"><span>⚠️</span><span>${tr("Демо-режим: гроші не списуються")}</span></div>`:"";
+  const demoBar=demo&&TESTQ?`<div class="pp-demo"><span>⚠️</span><span>${tr("Демо-режим: гроші не списуються")}</span></div>`:"";
   if(S.payUI==="redirect"||p.type==="redirect"){
     el.innerHTML=head+demoBar+`<div class="card" style="padding:14px;color:var(--soft);line-height:1.45">${tr("Відкриється сторінка банку. Після оплати поверніться сюди — статус оновиться сам.")}</div>
       <button class="btn center" data-pp="open">${tr("Перейти до оплати")}</button><button class="pp-cancel" data-pp="cancel">${tr("Скасувати оплату")}</button>`+logos;
@@ -1487,7 +1496,7 @@ function renderPay(){
   const pf=platform(), C=S.payCard||(S.payCard={n:"",e:"",c:"",touched:{}});
   const wallet=pf==="apple"?`<button class="pp-wbtn pp-apple" data-pp="apple" aria-label="Apple Pay">${SVGI.appleMark}<span style="font-size:20px;letter-spacing:-.01em">Pay</span></button>`
     :pf==="google"?`<button class="pp-wbtn pp-google" data-pp="google" aria-label="Google Pay">${SVGI.gMark}<span style="font-size:19px;color:#3c4043">Pay</span></button>`:"";
-  const test=demo?`<div class="pp-test">${tr("Тестові картки:")}<br><button data-pp-card="4444444444444444"><b>4444 4444 4444 4444</b></button> — ${tr("успіх")}<br><button data-pp-card="4000000000000002"><b>4000 0000 0000 0002</b></button> — ${tr("відхилено")}<br><button data-pp-card="4000000000009995"><b>4000 0000 0000 9995</b></button> — ${tr("недостатньо коштів")}<br>${tr("Будь-яка дата в майбутньому, будь-який CVV.")}</div>`:"";
+  const test=demo&&TESTQ?`<div class="pp-test">${tr("Тестові картки:")}<br><button data-pp-card="4444444444444444"><b>4444 4444 4444 4444</b></button> — ${tr("успіх")}<br><button data-pp-card="4000000000000002"><b>4000 0000 0000 0002</b></button> — ${tr("відхилено")}<br><button data-pp-card="4000000000009995"><b>4000 0000 0000 9995</b></button> — ${tr("недостатньо коштів")}<br>${tr("Будь-яка дата в майбутньому, будь-який CVV.")}</div>`:"";
   el.innerHTML=head+demoBar
    +(wallet?`<div class="pp-wallet">${wallet}</div><div class="pp-or">${tr("або карткою")}</div>`:"")
    +`<div class="card pp-form">
@@ -1509,7 +1518,7 @@ function payValidate(){
   $("#ppBrand").innerHTML=b?SVGI[b]:SVGI.card;
   const nOk=cardOk(d), eS=expState(C.e), cOk=/^\d{3}$/.test(C.c);
   const show=(id,bad,msg)=>{ const i=$("#"+id), e=$("#"+id+"E"); i.classList.toggle("bad",!!bad); e.textContent=bad?msg:""; };
-  show("ppNum",C.touched.n&&!nOk&&d.length>0,tr("Перевірте номер картки"));
+  show("ppNum",C.touched.n&&!nOk&&d.length>0,d.length<(b==="maestro"?12:16)?tr("Номер картки неповний"):tr("Перевірте номер картки: схоже, помилка в цифрах"));
   show("ppExp",C.touched.e&&eS!=="ok"&&C.e.length>0,eS==="past"?tr("Термін дії картки минув"):tr("Невірний термін дії"));
   show("ppCvv",C.touched.c&&!cOk&&C.c.length>0,tr("Введіть 3 цифри"));
   const ok=nOk&&eS==="ok"&&cOk; const pb=$("#ppPay"); if(pb) pb.disabled=!ok||S.payUI==="busy"; return ok;
@@ -1607,6 +1616,9 @@ document.addEventListener("input",e=>{
 });
 restoreCart();
 load();
+
+/* 11.12: поле вводу не ховається під клавіатуру — прокручуємо його в центр і ховаємо нижні панелі */
+(function(){var vv=window.visualViewport,H0=window.innerHeight;function kb(){var open=vv?vv.height<H0*0.78:false;var a=document.activeElement,f=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);document.body.classList.toggle('kb',!!(open&&f))}if(vv)vv.addEventListener('resize',kb);window.addEventListener('resize',function(){if(!document.body.classList.contains('kb'))H0=Math.max(H0,window.innerHeight)});document.addEventListener('focusin',function(e){var x=e.target;if(!x||!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName))return;setTimeout(function(){kb();try{x.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});document.addEventListener('focusout',function(){setTimeout(kb,120)})})();
 </script>
 </body>
 </html>
